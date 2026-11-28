@@ -56,12 +56,14 @@ theorem bit_phase_self_compose (p : BitPhase) :
   cases a <;> cases b <;> rfl
 
 /-- A quaternion with unit quadratic norm cannot be zero. -/
+
 theorem quaternionic_norm_one_nonzero (u : UnitQuaternion) :
     (u.1 : HQ) ≠ 0 := by
   intro hzero
   have hnorm := u.2
-  rw [hzero] at hnorm
-  norm_num [Quaternion.normSq_def'] at hnorm
+  rw [hzero, Quaternion.normSq.map_zero] at hnorm
+  norm_num at hnorm
+
 
 /-- Quaternion multiplication has no zero divisors over the reals.
     The proof invokes the left-multiplication injectivity theorem of
