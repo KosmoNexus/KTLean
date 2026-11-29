@@ -51,14 +51,28 @@ The resulting projected inverse interaction invariant is
  alpha4^-1 = 137 + ---- - -------------------------- + -------
                    8 pi   137 + 1/(8 pi) - x(n)       137*20
 
-For the Kosmoplex cosmological state count, the associated papers report
+For the Kosmoplex cosmological state count n = 8.07 x 10^60, exact
+rational interval arithmetic carried out outside Lean encloses the
+expression as
 
-    alpha4^-1 approximately 137.035999143.
+    137.035999101495 < alpha4^-1 < 137.035999101498.
+
+Papers dated October 2025 to July 2026 reported approximately
+137.035999143. That figure does not follow from the expression and is
+withdrawn. See "Correction to the Kosmoplex Determination of the Inverse
+Fine-Structure Constant", version 1.1, 10 November 2026, Eq. (8).
+
+The enclosure is recorded here as a reported value. It is not asserted
+by this module. It is conditional on that value of n and on the
+length-depth state count, neither of which is selected in the formal
+layer (see `PhysicalCanonicalStateCount`).
 
 This module proves the symbolic structure, provenance, dimensional
 status, reciprocal uniqueness, and monadic tokenization. It deliberately
-does not assert the decimal approximation without a later certified
-transcendental enclosure.
+does not assert a decimal approximation. The enclosure above supplies
+the rational endpoints for
+`PhysicalAlphaCertifiedValue.InverseIntervalCertificate` once a
+canonical state count has been certified.
 -/
 
 namespace PhysicalAlphaProjectionCorrection
