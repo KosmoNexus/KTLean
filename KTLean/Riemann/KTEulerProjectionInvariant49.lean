@@ -1,6 +1,6 @@
 import KTLean.BraidedQuaternion
 import KTLean.Fano
-import KTLean.Riemann.ConcreteQuaternionicPhase
+import KTLean.Riemann.QuaternionicHopfProjection
 
 /-!
 # Module 49 — Euler compute, quadratic scale, and projection escrow
@@ -86,10 +86,11 @@ noncomputable def normalizedEulerS7 (u : QuaternionicPair)
     rw [normalizedEulerStep_energy u x.1 hpure hunit]
     exact x.2⟩
 
-/-- Coordinate representatives already supplied by the concrete Q8 module. -/
-def qi : HQ := q8ConcreteValue q8I
-def qj : HQ := q8ConcreteValue q8J
-def qk : HQ := q8ConcreteValue q8K
+/-- The standard quaternion coordinate representatives, written directly so
+    the Euler/Hopf estimates do not import the unrelated arithmetic Q8 chain. -/
+def qi : HQ := ⟨0, 1, 0, 0⟩
+def qj : HQ := ⟨0, 0, 1, 0⟩
+def qk : HQ := ⟨0, 0, 0, 1⟩
 
 private theorem qi_coords : qi = (⟨0, 1, 0, 0⟩ : HQ) := rfl
 private theorem qj_coords : qj = (⟨0, 0, 1, 0⟩ : HQ) := rfl
@@ -243,13 +244,17 @@ theorem escrow_enters_visible_transport (u : HQ) (hre : u.re = 0)
   rw [first_block_hopf_vector u hre hnorm]
   simp only [quaternionicRightMultiply, star_mul, mul_assoc]
 
-/-- The two raw lifts are related by the existing unit-j gauge action. -/
+/-- The standard unit-j gauge element. -/
+def unitJ : UnitQuaternion :=
+  ⟨qj, by norm_num [qj, Quaternion.normSq_def']⟩
+
+/-- The two raw lifts are related by the unit-j gauge action. -/
 def liftA : QuaternionicPair := (1, 1)
 def liftB : QuaternionicPair := (qj, qj)
 
 theorem lifts_are_gauge_related :
-    liftB = quaternionicRightMultiply (q8ConcreteUnit q8J) liftA := by
-  simp [liftA, liftB, qj, quaternionicRightMultiply, q8ConcreteUnit]
+    liftB = quaternionicRightMultiply unitJ liftA := by
+  simp [liftA, liftB, quaternionicRightMultiply, unitJ]
 
 /-- Full polynomial Hopf observation; its radius is retained. -/
 noncomputable def hopfObservation (x : QuaternionicPair) : HQ × ℝ :=
@@ -265,7 +270,8 @@ theorem opposite_departures :
     hopfObservation (eulerStep (e0 qi) liftA) = ((4 : HQ) * qi, 0) ∧
     hopfObservation (eulerStep (e0 qi) liftB) = (-(4 : HQ) * qi, 0) := by
   have hr : qi.re = 0 := rfl
-  have hn : Quaternion.normSq qi = 1 := q8_concrete_norm q8I
+  have hn : Quaternion.normSq qi = 1 := by
+    norm_num [qi, Quaternion.normSq_def']
   constructor <;> apply Prod.ext
   all_goals
     simp only [hopfObservation, first_block_hopf_vector qi hr hn,

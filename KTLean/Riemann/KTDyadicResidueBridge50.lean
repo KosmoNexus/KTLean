@@ -15,8 +15,9 @@ the arithmetic correspondence and uniform observation estimate explicit.
 No new axiom, assumed zero location, or RH proof is introduced.
 
 The companion `KTSpinorReadoutBound50` proves concrete KT readout bounds.
-The analytic and KT imports remain separate because the legacy global
-`Orientation` declaration in KTLean.Flux conflicts with Mathlib's one.
+Its import chain now avoids the legacy root-level `Orientation` in
+KTLean.Flux. Module 53 imports both developments together and proves
+the concrete conditional capstone without that name collision.
 -/
 
 namespace KTLean.Riemann.KTDyadicResidueBridge50

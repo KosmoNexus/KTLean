@@ -1,4 +1,3 @@
-import KTLean.Riemann.HopfGaugeQuotient
 import KTLean.CayleyDicksonQuaternion
 import Mathlib.Tactic
 
