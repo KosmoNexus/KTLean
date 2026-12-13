@@ -1,47 +1,17 @@
-import KTLean.OMBTMonadDynamics
+import KTLean.Monad
+import KTLean.GlyphStateDynamics
 import Mathlib.Tactic
 
 /-!
-# Physical Token Interface
+# Dimension signatures and positive token records
 
-## Formal status
+This module defines mass-length-time exponent signatures, four role labels,
+and records carrying a supplied positive magnitude and a source state.
+The source state is the explicitly constructed 42-by-2-by-2 product.
+The theorems verify field access, cardinalities and coordinate involutions.
 
-**Level 1 — Dimensional and semantic interface for the transition from
-OMBT monads to physical tokens.**
-
-## Developmental predecessor
-
-`OMBTMonadDynamics`
-
-The preceding chain has derived:
-
-* the complete 42-glyph spectrum;
-* OMBT projection with escrow;
-* projected locality;
-* directed events;
-* four realized views per glyph;
-* 168 monads with reversible dynamics.
-
-Those objects are still pre-physical. They carry information, orientation,
-memory, and event structure, but they do not yet carry physical
-dimensions.
-
-This module introduces the obligations that must be satisfied before a
-monad-derived token can be interpreted physically.
-
-The four target token roles are:
-
-* reduced action token `ℏ`;
-* causal conversion token `c`;
-* gravitational coupling token `G`;
-* dimensionless interaction token `α`.
-
-No numerical value is assigned here. In particular, this module does not
-define measured constants and does not claim that their physical
-magnitudes have yet emerged.
-
-It proves only the dimensional grammar and a provenance-preserving
-interface through which later modules must derive the four tokens.
+The dimensional signatures are assigned by the definitions. No physical
+constant, spectrum, canonical magnitude or emergence theorem is derived.
 -/
 
 namespace PhysicalTokenInterface
@@ -147,11 +117,11 @@ def interactionSignature :
   dimensionlessSignature
 
 /-
-## Physical token roles
+## Chosen role labels
 -/
 
 /--
-The four semantic roles required for the first physical-token basis.
+Four chosen role labels used to assign dimension signatures to records.
 -/
 inductive Role where
 
@@ -168,7 +138,7 @@ inductive Role where
     Repr
 
 /--
-The required dimensional signature of each physical-token role.
+The dimensional signature assigned by definition to each role label.
 -/
 def expectedSignature :
     Role →
@@ -187,7 +157,7 @@ def expectedSignature :
       interactionSignature
 
 /--
-The four physical-token roles are pairwise distinct constructors.
+The four role labels are pairwise distinct constructors.
 -/
 theorem role_distinctions :
     Role.reducedAction ≠
@@ -211,7 +181,7 @@ theorem role_distinctions :
   decide
 
 /--
-There are exactly four physical-token roles.
+An explicit finite enumeration of the four role constructors.
 -/
 instance roleFintype :
     Fintype Role where
@@ -230,7 +200,7 @@ instance roleFintype :
       simp
 
 /--
-The physical-token role carrier has cardinality four.
+The explicitly defined role carrier has cardinality four.
 -/
 theorem role_card :
     Fintype.card Role =
@@ -279,7 +249,7 @@ theorem interactionSignature_dimensionless :
   rfl
 
 /--
-The three dimensional basis roles have non-dimensionless signatures.
+The three specified nonzero dimension signatures differ from the zero signature.
 -/
 theorem dimensional_roles_are_not_dimensionless :
     actionSignature ≠
@@ -294,20 +264,16 @@ theorem dimensional_roles_are_not_dimensionless :
   decide
 
 /-
-## Provenance-bearing physical tokens
+## Records with a supplied source state and positive magnitude
 -/
 
 /--
-A candidate physical token retains:
+A token record contains a supplied source state, a chosen role label,
+a supplied real magnitude, and a proof that the magnitude is positive.
 
-* the OMBT monad from which it was minted;
-* its physical semantic role;
-* a positive real magnitude.
-
-Its dimensional signature is determined by its role.
-
-The magnitude is deliberately abstract at this stage. Later emergence
-modules must derive rather than insert the canonical magnitudes.
+The source type `KTMonad.Monad` is the defined glyph-and-two-label state
+space. The dimensional signature is assigned by the role definition;
+the magnitude and its positivity proof are explicit inputs.
 -/
 structure Token where
 
@@ -324,7 +290,7 @@ structure Token where
     0 < magnitude
 
 /--
-The dimensional signature carried by a physical token.
+The signature assigned to a token by its chosen role label.
 -/
 def Token.signature
     (token : Token) :
@@ -333,7 +299,7 @@ def Token.signature
   expectedSignature token.role
 
 /--
-Every token carries exactly the signature required by its role.
+The token signature agrees with the role-to-signature definition.
 -/
 theorem Token.signature_eq_expected
     (token : Token) :
@@ -343,7 +309,8 @@ theorem Token.signature_eq_expected
   rfl
 
 /--
-Tokenization preserves explicit monadic provenance.
+Construct a token from a supplied source state, role, magnitude, and
+positivity proof.
 -/
 def mint
     (source : KTMonad.Monad)
@@ -366,7 +333,7 @@ def mint
     hPositive
 
 /--
-Minting preserves the source monad.
+The constructor retains the supplied source-state record.
 -/
 @[simp]
 theorem mint_source
@@ -387,7 +354,7 @@ theorem mint_source
   rfl
 
 /--
-Minting preserves the requested physical role.
+The constructor retains the supplied role label.
 -/
 @[simp]
 theorem mint_role
@@ -408,7 +375,7 @@ theorem mint_role
   rfl
 
 /--
-Minting assigns the role's required dimensional signature.
+The constructed token has the signature assigned to its supplied role.
 -/
 @[simp]
 theorem mint_signature
@@ -433,7 +400,7 @@ theorem mint_signature
 -/
 
 /--
-A token is an `ℏ` candidate when it carries the reduced-action role.
+The predicate that a token carries the reduced-action role label.
 -/
 def IsHbarToken
     (token : Token) :
@@ -443,7 +410,7 @@ def IsHbarToken
     .reducedAction
 
 /--
-A token is a `c` candidate when it carries the causal-conversion role.
+The predicate that a token carries the causal-conversion role label.
 -/
 def IsCausalToken
     (token : Token) :
@@ -453,8 +420,7 @@ def IsCausalToken
     .causalConversion
 
 /--
-A token is a `G` candidate when it carries the gravitational-coupling
-role.
+The predicate that a token carries the gravitational-coupling role label.
 -/
 def IsGravityToken
     (token : Token) :
@@ -464,8 +430,7 @@ def IsGravityToken
     .gravitationalCoupling
 
 /--
-A token is an `α` candidate when it carries the dimensionless
-interaction-strength role.
+The predicate that a token carries the interaction-strength role label.
 -/
 def IsAlphaToken
     (token : Token) :
@@ -475,7 +440,7 @@ def IsAlphaToken
     .interactionStrength
 
 /--
-Every `ℏ` candidate has the action signature.
+A token with the reduced-action label has the assigned action signature.
 -/
 theorem hbarToken_has_action_signature
     {token : Token}
@@ -547,13 +512,11 @@ theorem alphaToken_is_dimensionless
 -/
 
 /--
-A physical-token family over the OMBT monads.
+A supplied positive-magnitude assignment indexed by source-state records
+and role labels.
 
-The family supplies one positive token magnitude for every monad and
-every physical role.
-
-Later modules must replace this abstract provision with forced
-constructions for `ℏ`, `c`, `G`, and `α`.
+Both the magnitude function and the proof that every assigned value is
+positive are inputs to this structure.
 -/
 structure Family where
 
@@ -570,7 +533,7 @@ structure Family where
         magnitude monad role
 
 /--
-Mint the token supplied by a physical-token family.
+Construct a token using the supplied family magnitude and positivity proof.
 -/
 def Family.token
     (family : Family)
@@ -585,7 +548,7 @@ def Family.token
     (family.magnitude_positive monad role)
 
 /--
-A family token retains its source monad.
+A family token retains its supplied source-state record.
 -/
 @[simp]
 theorem Family.token_source
@@ -611,7 +574,7 @@ theorem Family.token_role
   rfl
 
 /--
-A family token carries the signature required by its role.
+A family token carries the signature assigned to its role.
 -/
 @[simp]
 theorem Family.token_signature
@@ -624,72 +587,52 @@ theorem Family.token_signature
   rfl
 
 /-
-## Developmental bridge
+## Source record properties
 -/
 
 /--
-The monad space is already fully derived before physical dimensions are
-assigned.
+The explicitly defined source-state carrier has cardinality 168.
 -/
-theorem monads_precede_physical_tokenization :
+theorem source_state_cardinality :
     Fintype.card KTMonad.Monad =
       168 := by
 
   exact
-    OMBTMonadEmergence.existing_monad_card_from_ombt
+    KTMonad.card_monad
 
 /--
-OMBT monad dynamics are already lawful before dimensional semantics are
-introduced.
+The two defined source-state coordinate flips are involutions.
 -/
-theorem monad_dynamics_precede_physical_tokenization :
+theorem source_state_coordinate_flips_involutive :
     Function.Involutive
-        OMBTMonadDynamics.reverseTemporal
+        GlyphStateDynamics.reverseStateTemporal
       ∧
     Function.Involutive
-        OMBTMonadDynamics.exchangePhase := by
+        GlyphStateDynamics.exchangeStatePhase := by
 
   exact
     ⟨
-      OMBTMonadDynamics.reverseTemporal_involutive,
-      OMBTMonadDynamics.exchangePhase_involutive
+      GlyphStateDynamics.reverseStateTemporal_involutive,
+      GlyphStateDynamics.exchangeStatePhase_involutive
     ⟩
 
 /-
-## Capstone
+## Collected record properties
 -/
 
 /--
-Capstone theorem.
-
-The 168 OMBT-derived monads and their reversible dynamics exist before
-physical tokenization. Physical interpretation begins by assigning one
-of four distinct semantic roles, each with a forced dimensional
-signature:
-
-    ℏ : M L² T⁻¹
-    c : L T⁻¹
-    G : L³ M⁻¹ T⁻²
-    α : dimensionless.
-
-Every candidate physical token retains its source monad, carries a
-positive magnitude, and receives its dimensional signature solely from
-its physical role.
-
-The numerical magnitudes are not yet derived. This interface therefore
-states the exact proof obligations for the subsequent action, causal,
-gravity, and alpha emergence modules without smuggling measured
-constants into the theory.
+Collected properties of the explicitly defined source states, role labels,
+dimension signatures and token records. Magnitudes remain supplied inputs.
 -/
-theorem physical_token_interface_emerges :
+theorem token_record_and_signature_properties :
     Fintype.card KTMonad.Monad =
         168
       ∧
     Function.Involutive
-        OMBTMonadDynamics.reverseTemporal
+        GlyphStateDynamics.reverseStateTemporal
       ∧
     Function.Involutive
-        OMBTMonadDynamics.exchangePhase
+        GlyphStateDynamics.exchangeStatePhase
       ∧
     Fintype.card Role =
         4
@@ -736,9 +679,9 @@ theorem physical_token_interface_emerges :
 
   refine
     ⟨
-      monads_precede_physical_tokenization,
-      OMBTMonadDynamics.reverseTemporal_involutive,
-      OMBTMonadDynamics.exchangePhase_involutive,
+      source_state_cardinality,
+      GlyphStateDynamics.reverseStateTemporal_involutive,
+      GlyphStateDynamics.exchangeStatePhase_involutive,
       role_card,
       ?_,
       ?_
@@ -785,5 +728,5 @@ end PhysicalTokenInterface
 #check PhysicalTokenInterface.IsAlphaToken
 #check PhysicalTokenInterface.alphaToken_is_dimensionless
 #check PhysicalTokenInterface.Family
-#check PhysicalTokenInterface.monads_precede_physical_tokenization
-#check PhysicalTokenInterface.physical_token_interface_emerges
+#check PhysicalTokenInterface.source_state_cardinality
+#check PhysicalTokenInterface.token_record_and_signature_properties

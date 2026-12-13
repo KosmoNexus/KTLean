@@ -1,25 +1,17 @@
 import KTLean.OperationNormalForm
 
 /-!
-# KT Glyphs
+# Glyphs from an explicit Fano frame law
 
-The previous modules established that every operation
-satisfying the oriented Fano frame law possesses one unique
-normal form:
+`Glyph` abbreviates `OperationNormalForm.LawfulFramedOperation`.
+That structure uses an explicit oriented frame law and is proved
+equivalent to the chosen coordinate carrier
 
-    Fano address × triadic role × orientation.
+    Fano address × three roles × two orientations.
 
-The normal-form space contains exactly
-
-    7 × 3 × 2 = 42
-
-elements.
-
-This module canonically names those lawful local operations
-`Glyph`.
-
-No new multiplicity is postulated here. The glyph space is
-the previously proved lawful-operation space.
+Its cardinality is therefore `7 × 3 × 2 = 42`. The three roles and two
+orientations are supplied type definitions. The coordinate uniqueness
+and classification results are relative to the stated frame law.
 -/
 
 namespace KTGlyph

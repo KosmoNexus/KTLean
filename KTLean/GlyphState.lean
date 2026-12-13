@@ -1,6 +1,6 @@
 import KTLean.Glyph
-import KTLean.RoutedTokenization
 import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
 
 /-!
 # Four-State Fibers over KT Glyphs

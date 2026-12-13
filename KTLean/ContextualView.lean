@@ -128,8 +128,9 @@ theorem contextChange_snd
   rfl
 
 /--
-Changing measurement context alone requires no complete-state
-transition.
+Reflexive bookkeeping identity `x = x`, with two unused context
+arguments. The proof is equality reflexivity; the statement contains
+no state-transition operation.
 -/
 theorem context_change_preserves_complete_state
     (_context₁ _context₂ : Context)

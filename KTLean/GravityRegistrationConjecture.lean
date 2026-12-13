@@ -1,5 +1,3 @@
-import KTLean.PhysicalMassRegistration
-import KTLean.GlyphSpectrum
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Tactic
@@ -9,52 +7,42 @@ import Mathlib.Tactic
 
 ## Formal status
 
-**Conjecture. It is stated here as a definition. This module does not
-assert it, and no axiom is introduced.**
+**Conjecture. It is stated as a predicate, never asserted. No axiom is
+introduced.**
 
-## Developmental predecessor
-
-`PhysicalMassRegistration`
-
-The preceding module proves that a positive mass scale `m` has a
-registration `mu = m / mP`, that its pair coupling is `g = mu^2`, and
-that `G` is fixed by `mu` through `G m^2 = mu^2 hbar c`. It says nothing
-about the value of `mu`.
-
-The conjecture is a statement about that value. For a mass scale and a
-dimensionless number `alpha`,
+For a supplied dimensionless registration `mu` and number `alpha`, the
+frozen conjectured formula is
 
     mu = exp (-pi (14 + 180 alpha^2)),
 
-equivalently
+equivalently, when `mu >= 0`,
 
-    g  = exp (-2 pi (14 + 180 alpha^2)).
+    mu^2 = exp (-2 pi (14 + 180 alpha^2)).
 
-The papers apply it to the proton, with `alpha` the fine-structure
-constant. This module names no particle and inserts no magnitude.
+The papers apply `mu` to a mass divided by the Planck mass and `alpha`
+to the fine-structure constant. This module supplies neither that
+physical interpretation nor any measured magnitude.
 
 ## Provenance of the integers
 
-The integers `14` and `180` were read from the measured value of the
-pair coupling. They are not derived in KTLean. Neither is an entry of
-the registered glyph spectrum, which is proved below as
-`exponent_integers_not_registered`. The accounts of them given in the
-papers are all open.
+The integers `14` and `180` were read from the measured pair coupling.
+They are not derived in KTLean. Their proposed explanations remain open.
+The formula is frozen as printed: changing either integer, the power of
+`alpha`, or the factor of `pi` produces a different conjecture.
 
-The formula is frozen as printed. A change to either integer, to the
-power of `alpha`, or to the factor of `pi` is a different conjecture and
-is to be recorded as one.
+## Proved consequences of the formula
 
-## Contents
-
-* the two printed forms are equivalent;
-* if the conjecture holds, `G = exp (-2 pi (14 + 180 alpha^2)) hbar c / m^2`;
-* the conjectured coupling is strictly decreasing in `alpha` for
-  `alpha >= 0`;
+* the registration and squared-coupling forms are equivalent for a
+  nonnegative registration;
+* the conjectured registration and coupling are positive;
+* both decrease strictly with `alpha` on the nonnegative half-line;
 * a fractional change `eps` in `alpha` changes `log g` by exactly
-  `S eps + (S / 2) eps^2` with `S = -720 pi alpha^2`;
-* a conditional relation between the exponent and a closed form for a
-  state count, recorded without asserting either.
+  `S eps + (S / 2) eps^2`, with `S = -720 pi alpha^2`;
+* a conditional state-count relation follows if its displayed closed
+  form is separately assumed.
+
+These are mathematical properties of the supplied formula, not a proof
+of the conjecture or a derivation of any physical constant.
 -/
 
 namespace GravityRegistrationConjecture
@@ -75,20 +63,11 @@ noncomputable def conjecturedRegistration (α : ℝ) : ℝ :=
 noncomputable def conjecturedPairCoupling (α : ℝ) : ℝ :=
   Real.exp (-(2 * Real.pi * exponent α))
 
-/-- The conjecture for a mass scale and a value of `alpha`: the
-registration of the mass scale equals the conjectured registration.
-This is a definition. Nothing in KTLean asserts it. -/
-def Holds (planck : PhysicalPlanckScale.Normalization)
-    (n : PhysicalMassRegistration.Normalization) (α : ℝ) : Prop :=
-  PhysicalMassRegistration.registration planck n =
-    conjecturedRegistration α
-
-/-- Neither integer of the exponent is an entry of the registered glyph
-spectrum. -/
-theorem exponent_integers_not_registered :
-    GlyphSpectrum.SpectralValue.natural 14 ∉ GlyphSpectrum.values ∧
-    GlyphSpectrum.SpectralValue.natural 180 ∉ GlyphSpectrum.values := by
-  decide
+/-- The conjecture for a supplied dimensionless registration `μ` and a
+value of `alpha`. This predicate is defined but never asserted. Any
+interpretation of `μ` as a mass ratio is additional input. -/
+def Holds (μ α : ℝ) : Prop :=
+  μ = conjecturedRegistration α
 
 theorem conjecturedRegistration_positive (α : ℝ) :
     0 < conjecturedRegistration α := by
@@ -121,81 +100,27 @@ theorem log_conjecturedPairCoupling (α : ℝ) :
   exact Real.log_exp _
 
 /-
-## Consequences of the conjecture
+## Equivalence of the two printed forms
 -/
 
-/-- If the conjecture holds, the pair coupling is the conjectured pair
-coupling. -/
-theorem pairCoupling_of_holds
-    (planck : PhysicalPlanckScale.Normalization)
-    (n : PhysicalMassRegistration.Normalization) (α : ℝ)
-    (h : Holds planck n α) :
-    PhysicalMassRegistration.pairCoupling planck n =
-      conjecturedPairCoupling α := by
-  have h' :
-      PhysicalMassRegistration.registration planck n =
-        conjecturedRegistration α := h
-  rw [PhysicalMassRegistration.pairCoupling_eq_registration_sq planck n,
-    conjecturedPairCoupling_eq_sq α, h']
+/-- A registration satisfying the conjecture has the stated square. -/
+theorem pairCoupling_of_holds (μ α : ℝ) (h : Holds μ α) :
+    μ ^ 2 = conjecturedPairCoupling α := by
+  change μ = conjecturedRegistration α at h
+  rw [h, conjecturedPairCoupling_eq_sq]
 
-/-- The two printed forms of the conjecture are equivalent: it holds for
-the registration exactly when it holds for the pair coupling. -/
-theorem holds_iff_pairCoupling
-    (planck : PhysicalPlanckScale.Normalization)
-    (n : PhysicalMassRegistration.Normalization) (α : ℝ) :
-    Holds planck n α ↔
-      PhysicalMassRegistration.pairCoupling planck n =
-        conjecturedPairCoupling α := by
+/-- For a nonnegative supplied registration, the registration and
+squared-coupling forms of the conjecture are equivalent. -/
+theorem holds_iff_pairCoupling (μ α : ℝ) (hμ : 0 ≤ μ) :
+    Holds μ α ↔ μ ^ 2 = conjecturedPairCoupling α := by
   constructor
+  · exact pairCoupling_of_holds μ α
   · intro h
-    exact pairCoupling_of_holds planck n α h
-  · intro h
-    have hsq :
-        PhysicalMassRegistration.registration planck n ^ 2 =
-          conjecturedRegistration α ^ 2 := by
-      rw [← PhysicalMassRegistration.pairCoupling_eq_registration_sq
-          planck n,
-        ← conjecturedPairCoupling_eq_sq α]
+    have hsq : μ ^ 2 = conjecturedRegistration α ^ 2 := by
+      rw [← conjecturedPairCoupling_eq_sq α]
       exact h
     exact
-      (sq_eq_sq₀
-        (le_of_lt
-          (PhysicalMassRegistration.registration_positive planck n))
-        (le_of_lt (conjecturedRegistration_positive α))).mp hsq
-
-/-- If the conjecture holds, the gravitational coupling is fixed by
-`alpha` in the units carried by `hbar`, `c` and the mass scale. -/
-theorem gravityCoupling_of_holds
-    (planck : PhysicalPlanckScale.Normalization)
-    (n : PhysicalMassRegistration.Normalization) (α : ℝ)
-    (h : Holds planck n α) :
-    PhysicalPlanckScale.gravityCoupling planck =
-      conjecturedPairCoupling α *
-          (PhysicalPlanckScale.hbar planck *
-            PhysicalPlanckScale.causalSpeed planck) /
-        n.massScale ^ 2 := by
-  have h' :
-      PhysicalMassRegistration.registration planck n =
-        conjecturedRegistration α := h
-  rw [conjecturedPairCoupling_eq_sq α, ← h']
-  exact PhysicalMassRegistration.gravityCoupling_eq planck n
-
-/-- The consequences with the formula written out as printed. -/
-theorem consequences_of_holds
-    (planck : PhysicalPlanckScale.Normalization)
-    (n : PhysicalMassRegistration.Normalization) (α : ℝ)
-    (h : Holds planck n α) :
-    PhysicalMassRegistration.pairCoupling planck n =
-        Real.exp (-(2 * Real.pi * (14 + 180 * α ^ 2))) ∧
-    PhysicalPlanckScale.gravityCoupling planck =
-      Real.exp (-(2 * Real.pi * (14 + 180 * α ^ 2))) *
-          (PhysicalPlanckScale.hbar planck *
-            PhysicalPlanckScale.causalSpeed planck) /
-        n.massScale ^ 2 := by
-  have h1 := pairCoupling_of_holds planck n α h
-  have h2 := gravityCoupling_of_holds planck n α h
-  unfold conjecturedPairCoupling exponent at h1 h2
-  exact ⟨h1, h2⟩
+      (sq_eq_sq₀ hμ (le_of_lt (conjecturedRegistration_positive α))).mp hsq
 
 /-
 ## Dependence on alpha
@@ -286,9 +211,7 @@ theorem stateCount_relation (α n : ℝ)
 end GravityRegistrationConjecture
 
 #check GravityRegistrationConjecture.Holds
-#check GravityRegistrationConjecture.exponent_integers_not_registered
 #check GravityRegistrationConjecture.holds_iff_pairCoupling
-#check GravityRegistrationConjecture.consequences_of_holds
 #check GravityRegistrationConjecture.conjecturedPairCoupling_lt
 #check GravityRegistrationConjecture.log_conjecturedPairCoupling_scale
 #check GravityRegistrationConjecture.stateCount_relation

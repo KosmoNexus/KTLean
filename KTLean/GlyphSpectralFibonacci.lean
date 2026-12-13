@@ -1,59 +1,33 @@
 import KTLean.GlyphSpectralTriadicEngine
-import KTLean.GlyphAttractorTableBridge
 import Mathlib.Analysis.Real.Sqrt
 import Mathlib.Tactic
 
 /-!
-# Fibonacci Closure Forces the Golden Pair
+# The Positive Fixed Point of the Additive Ratio Update
 
-## Formal status
+## Scope
 
-**Level 2 — Exact fixed-ratio derivation for the Fibonacci basin.**
+For the specified real map
 
-The native KT motif is:
+    ratioUpdate r = 1 + 1 / r,
 
-    two existing states force one unique third state.
+this module proves that the unique positive fixed point is
+`phi = (1 + Real.sqrt 5) / 2`. The proof reduces the fixed-point
+equation to `r² = r + 1` and proves uniqueness among positive roots.
+It also proves `phi⁻¹ = phi - 1` and the reciprocal identity.
 
-For the Fibonacci basin, the closure law is additive:
-
-    x, y ↦ x + y.
-
-If consecutive terms possess a stable positive ratio `r`, then the
-next ratio is
-
-    1 + 1 / r.
-
-A fixed ratio therefore satisfies
-
-    r = 1 + 1 / r,
-
-equivalently
-
-    r² = r + 1.
-
-This module proves:
-
-* the positive fixed ratio exists;
-* it is unique;
-* it is the golden ratio;
-* orientation reversal reads the reciprocal ratio;
-* that reciprocal equals `φ - 1`.
-
-Thus the Fibonacci basin forces the unordered reciprocal pair
-
-    {φ⁻¹, φ}.
-
-The assignment of the two members to the two canonical orientation
-labels is then fixed by the established glyph-order convention.
+The additive closure law is explicitly chosen as `x + y`; its unique
+completion theorem is the generic uniqueness of a function's output.
+The fixed-point results concern this chosen update map. They do not
+assert convergence of Fibonacci quotients or assign values to glyphs.
 -/
 
 namespace GlyphSpectralFibonacci
 
 open GlyphSpectralTriadicEngine
-open GlyphForcingOrientation
 
 /--
-The additive two-parent closure law.
+The chosen additive closure law.
 -/
 def additiveClosure :
     ClosureLaw ℝ :=
@@ -81,7 +55,7 @@ theorem additiveClosure_unique
 /--
 The ratio update induced by additive closure.
 
-If `y / x = r`, then
+For nonzero `x` and `y` with `y / x = r`, the next ratio is
 
     (x + y) / y = 1 + 1 / r.
 -/
@@ -91,7 +65,7 @@ noncomputable def ratioUpdate
   1 + 1 / r
 
 /--
-A positive stable ratio for additive triadic closure.
+A positive fixed point of the specified ratio update.
 -/
 def IsPositiveStableRatio
     (r : ℝ) :
@@ -259,8 +233,8 @@ theorem positive_golden_root_unique
     nlinarith
 
 /--
-The golden ratio is the unique positive stable ratio of additive
-triadic closure.
+The golden ratio is the unique positive fixed point of the specified
+ratio update.
 -/
 theorem existsUnique_positiveStableRatio :
     ∃! r : ℝ,
@@ -332,120 +306,6 @@ theorem inversePhi_mul_phi :
     inv_mul_cancel₀
       phi_ne_zero
 
-/--
-Reading the stable ratio in the opposite direction produces its
-reciprocal.
--/
-noncomputable def orientedGoldenValue :
-    ForcedOrientation →
-      ℝ
-
-  | .forward =>
-      inversePhi
-
-  | .reverse =>
-      phi
-
-/--
-The forward orientation carries the reciprocal member.
--/
-@[simp]
-theorem orientedGoldenValue_forward :
-    orientedGoldenValue
-        ForcedOrientation.forward =
-      inversePhi := by
-
-  rfl
-
-/--
-The reverse orientation carries the golden-ratio member.
--/
-@[simp]
-theorem orientedGoldenValue_reverse :
-    orientedGoldenValue
-        ForcedOrientation.reverse =
-      phi := by
-
-  rfl
-
-/--
-The two oriented Fibonacci values are reciprocal.
--/
-theorem orientedGoldenValues_reciprocal :
-    orientedGoldenValue
-        ForcedOrientation.forward
-      *
-    orientedGoldenValue
-        ForcedOrientation.reverse =
-      1 := by
-
-  exact
-    inversePhi_mul_phi
-
-/--
-The structurally selected Fibonacci basin consists of exactly two
-glyphs.
--/
-theorem fibonacci_basin_has_two_glyphs :
-    (
-      GlyphAttractorTableBridge.glyphNumbersInBasin
-        GlyphAttractorSignature.Basin.fibonacci
-    ) =
-      [7, 8] := by
-
-  exact
-    GlyphAttractorTableBridge.fibonacci_glyph_numbers
-
-/--
-The registered symbolic Fibonacci block is exactly the reciprocal
-golden pair.
--/
-theorem registered_fibonacci_block :
-    GlyphAttractorTableBridge.registeredValuesInBasin
-        GlyphAttractorSignature.Basin.fibonacci =
-      [
-        .inverse .goldenRatio,
-        .goldenRatio
-      ] := by
-
-  exact
-    GlyphAttractorTableBridge.fibonacci_registered_values
-
-/--
-Capstone theorem.
-
-Additive two-parent closure has exactly one positive stable ratio,
-namely `φ`, and reversing the ratio yields `φ⁻¹`. These are precisely
-the two members registered on the structurally forced Fibonacci basin.
--/
-theorem fibonacci_closure_forces_golden_pair :
-    (∃! r : ℝ,
-      IsPositiveStableRatio r)
-      ∧
-    IsPositiveStableRatio phi
-      ∧
-    inversePhi =
-        phi⁻¹
-      ∧
-    inversePhi * phi =
-        1
-      ∧
-    GlyphAttractorTableBridge.registeredValuesInBasin
-        GlyphAttractorSignature.Basin.fibonacci =
-      [
-        .inverse .goldenRatio,
-        .goldenRatio
-      ] := by
-
-  exact
-    ⟨
-      existsUnique_positiveStableRatio,
-      phi_isPositiveStableRatio,
-      rfl,
-      inversePhi_mul_phi,
-      registered_fibonacci_block
-    ⟩
-
 end GlyphSpectralFibonacci
 
 #check GlyphSpectralFibonacci.additiveClosure
@@ -463,6 +323,3 @@ end GlyphSpectralFibonacci
 #check GlyphSpectralFibonacci.inversePhi
 #check GlyphSpectralFibonacci.inversePhi_eq_phi_sub_one
 #check GlyphSpectralFibonacci.inversePhi_mul_phi
-#check GlyphSpectralFibonacci.orientedGoldenValue
-#check GlyphSpectralFibonacci.orientedGoldenValues_reciprocal
-#check GlyphSpectralFibonacci.fibonacci_closure_forces_golden_pair

@@ -2,29 +2,19 @@ import KTLean.GlyphSpectralExponentialKernel
 import Mathlib.Tactic
 
 /-!
-# The Exponential Recurrence as a Canonical Series
+# The chosen exponential recurrence and its term sums
 
-## Formal status
+The exponential kernel defines its state recursion using
 
-**Level 2 — Exact finite identification of the exponential orbit with
-its recursively generated term and partial-sum sequences.**
-
-The exponential kernel already established the deterministic recurrence
-
-    T₀ = 1
-    Tₙ₊₁ = Tₙ / (n + 1)
-
-and
-
-    S₀ = 1
+    T₀ = 1,
+    Tₙ₊₁ = Tₙ / (n + 1),
+    S₀ = 1,
     Sₙ₊₁ = Sₙ + Tₙ₊₁.
 
-This module defines those sequences independently and proves that they
-are exactly the increment and accumulated components of the previously
-derived exponential orbit.
-
-No convergence theorem and no identification with `Real.exp 1` occur
-here.
+This module defines the term and partial-sum sequences separately and
+proves that they equal the increment and accumulated components of
+that explicitly chosen orbit. It also proves their positivity and
+strict growth of the partial sums.
 -/
 
 namespace GlyphSpectralExponentialSeriesBridge
@@ -32,7 +22,7 @@ namespace GlyphSpectralExponentialSeriesBridge
 open GlyphSpectralExponentialKernel
 
 /--
-The canonical unit-exponential term sequence.
+The explicitly defined unit-exponential term sequence.
 -/
 def unitExpTerm :
     Nat →
@@ -45,7 +35,7 @@ def unitExpTerm :
       unitExpTerm n / (n + 1)
 
 /--
-The canonical finite partial sums.
+The partial sums of the defined term sequence.
 -/
 def unitExpPartialSum :
     Nat →
@@ -70,7 +60,7 @@ theorem unitExpTerm_zero :
   rfl
 
 /--
-Each successor term is forced from the previous term and stage index.
+Each successor term is specified by the previous term and stage index.
 -/
 @[simp]
 theorem unitExpTerm_succ
@@ -91,7 +81,7 @@ theorem unitExpPartialSum_zero :
   rfl
 
 /--
-Each successor partial sum adjoins the newly forced term.
+Each successor partial sum adjoins the next defined term.
 -/
 @[simp]
 theorem unitExpPartialSum_succ
@@ -147,7 +137,7 @@ theorem orbit_accumulated_eq_unitExpPartialSum
       ]
 
 /--
-Every canonical exponential term is positive.
+Every term of the defined exponential sequence is positive.
 -/
 theorem unitExpTerm_positive
     (n : Nat) :
@@ -162,7 +152,7 @@ theorem unitExpTerm_positive
     orbit_increment_positive n
 
 /--
-Every canonical exponential partial sum is positive.
+Every partial sum of the defined sequence is positive.
 -/
 theorem unitExpPartialSum_positive
     (n : Nat) :
@@ -177,7 +167,7 @@ theorem unitExpPartialSum_positive
     orbit_accumulated_positive n
 
 /--
-The canonical partial sums increase strictly.
+The defined partial sums increase strictly.
 -/
 theorem unitExpPartialSum_strictly_increases
     (n : Nat) :
@@ -194,7 +184,7 @@ theorem unitExpPartialSum_strictly_increases
     orbit_accumulated_strictly_increases n
 
 /--
-The first four canonical terms are
+The first four defined terms are
 
     1, 1, 1/2, 1/6.
 -/
@@ -216,7 +206,7 @@ theorem first_four_unitExpTerms :
   ]
 
 /--
-The first four canonical partial sums are
+The first four defined partial sums are
 
     1, 2, 5/2, 8/3.
 -/
@@ -240,7 +230,7 @@ theorem first_four_unitExpPartialSums :
 
 /--
 Every partial-sum successor is the unique additive completion of its
-predecessor and the newly forced term.
+predecessor and the next defined term.
 -/
 theorem partialSum_successor_is_unique_completion
     (n : Nat) :
@@ -265,7 +255,7 @@ theorem partialSum_successor_is_unique_completion
 Capstone theorem.
 
 The previously derived exponential orbit is exactly the independently
-defined canonical term-and-partial-sum system.
+defined term-and-partial-sum system.
 -/
 theorem exponential_orbit_is_canonical_series :
     (∀ n : Nat,

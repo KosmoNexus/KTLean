@@ -1,27 +1,18 @@
 import KTLean.GlyphStateDynamics
 
 /-!
-# Directed Tkairos Transitions
+# Ordered Events for an Involutive Packet Swap
 
-For the current routed witness, forward step and recovery
-are the same state map because token evolution is
-involutive.
+## Scope
 
-Temporal orientation nevertheless survives at the level
-of directed transitions:
+For the defined packet transition `tokenStep`, this module represents a
+forward event by `(token, tokenStep token)` and a recovered event by the
+reversed ordered pair. The events are distinct exactly when the token is
+not a fixed point of the swap.
 
-    forward event:
-        token → tokenStep token
-
-    recovered event:
-        tokenStep token → token
-
-These ordered transitions are distinct whenever the token
-is not a fixed point.
-
-Thus temporal direction should be carried by oriented
-Tkairos events rather than inferred solely from the
-underlying involutive state map.
+A view is explicitly defined by a direction label and an information-phase
+label. Its four-element cardinality follows from the product of these two
+binary choices. The results concern these chosen event and view definitions.
 -/
 
 namespace DirectedTkairos
@@ -36,20 +27,20 @@ A directed token event is an ordered source-target pair.
 -/
 abbrev Event :=
 
-  RoutedTokenization.Token ×
-    RoutedTokenization.Token
+  PacketExample.Token ×
+    PacketExample.Token
 
 
 /--
 The forward Tkairos event beginning at a token.
 -/
 def forwardEvent
-    (token : RoutedTokenization.Token) :
+    (token : PacketExample.Token) :
     Event :=
 
   (
     token,
-    RoutedTokenization.tokenStep token
+    PacketExample.tokenStep token
   )
 
 
@@ -58,11 +49,11 @@ The recovered Tkairos event traversing the same transition
 in the opposite direction.
 -/
 def recoveredEvent
-    (token : RoutedTokenization.Token) :
+    (token : PacketExample.Token) :
     Event :=
 
   (
-    RoutedTokenization.tokenStep token,
+    PacketExample.tokenStep token,
     token
   )
 
@@ -100,7 +91,7 @@ The recovered event is exactly the reversal of the
 forward event.
 -/
 theorem recoveredEvent_eq_reverse_forwardEvent
-    (token : RoutedTokenization.Token) :
+    (token : PacketExample.Token) :
 
     recoveredEvent token =
 
@@ -115,7 +106,7 @@ The forward event is exactly the reversal of the recovered
 event.
 -/
 theorem forwardEvent_eq_reverse_recoveredEvent
-    (token : RoutedTokenization.Token) :
+    (token : PacketExample.Token) :
 
     forwardEvent token =
 
@@ -137,7 +128,7 @@ def IsForwardLawful
     Prop :=
 
   event.2 =
-    RoutedTokenization.tokenStep event.1
+    PacketExample.tokenStep event.1
 
 
 /--
@@ -148,14 +139,14 @@ def IsRecoveredLawful
     Prop :=
 
   event.1 =
-    RoutedTokenization.tokenStep event.2
+    PacketExample.tokenStep event.2
 
 
 /--
 Every canonical forward event is forward-lawful.
 -/
 theorem forwardEvent_lawful
-    (token : RoutedTokenization.Token) :
+    (token : PacketExample.Token) :
 
     IsForwardLawful
       (forwardEvent token) := by
@@ -167,7 +158,7 @@ theorem forwardEvent_lawful
 Every canonical recovered event is recovered-lawful.
 -/
 theorem recoveredEvent_lawful
-    (token : RoutedTokenization.Token) :
+    (token : PacketExample.Token) :
 
     IsRecoveredLawful
       (recoveredEvent token) := by
@@ -180,21 +171,21 @@ Because token evolution is involutive, every canonical
 forward event is also lawful when read backward.
 -/
 theorem forwardEvent_recoveredLawful
-    (token : RoutedTokenization.Token) :
+    (token : PacketExample.Token) :
 
     IsRecoveredLawful
       (forwardEvent token) := by
 
   change
     token =
-      RoutedTokenization.tokenStep
+      PacketExample.tokenStep
         (
-          RoutedTokenization.tokenStep token
+          PacketExample.tokenStep token
         )
 
   exact
     (
-      RoutedTokenization.tokenStep_involutive
+      PacketExample.tokenStep_involutive
         token
     ).symm
 
@@ -204,21 +195,21 @@ Because token evolution is involutive, every canonical
 recovered event is also lawful when read forward.
 -/
 theorem recoveredEvent_forwardLawful
-    (token : RoutedTokenization.Token) :
+    (token : PacketExample.Token) :
 
     IsForwardLawful
       (recoveredEvent token) := by
 
   change
     token =
-      RoutedTokenization.tokenStep
+      PacketExample.tokenStep
         (
-          RoutedTokenization.tokenStep token
+          PacketExample.tokenStep token
         )
 
   exact
     (
-      RoutedTokenization.tokenStep_involutive
+      PacketExample.tokenStep_involutive
         token
     ).symm
 
@@ -231,10 +222,10 @@ theorem recoveredEvent_forwardLawful
 A token is moving when one lawful step changes it.
 -/
 def IsMoving
-    (token : RoutedTokenization.Token) :
+    (token : PacketExample.Token) :
     Prop :=
 
-  RoutedTokenization.tokenStep token ≠
+  PacketExample.tokenStep token ≠
     token
 
 
@@ -243,7 +234,7 @@ At every moving token, the forward and recovered directed
 events are distinct.
 -/
 theorem forwardEvent_ne_recoveredEvent
-    (token : RoutedTokenization.Token)
+    (token : PacketExample.Token)
     (hmoving : IsMoving token) :
 
     forwardEvent token ≠
@@ -254,7 +245,7 @@ theorem forwardEvent_ne_recoveredEvent
   have hsource :
 
       token =
-        RoutedTokenization.tokenStep token :=
+        PacketExample.tokenStep token :=
 
     congrArg Prod.fst hevents
 
@@ -268,10 +259,10 @@ At a fixed token, forward and recovered events collapse to
 the same stationary event.
 -/
 theorem forwardEvent_eq_recoveredEvent_of_fixed
-    (token : RoutedTokenization.Token)
+    (token : PacketExample.Token)
     (hfixed :
 
-      RoutedTokenization.tokenStep token =
+      PacketExample.tokenStep token =
         token) :
 
     forwardEvent token =
@@ -288,13 +279,13 @@ Forward and recovered events are equal exactly at fixed
 points.
 -/
 theorem forwardEvent_eq_recoveredEvent_iff
-    (token : RoutedTokenization.Token) :
+    (token : PacketExample.Token) :
 
     forwardEvent token =
         recoveredEvent token
       ↔
 
-    RoutedTokenization.tokenStep token =
+    PacketExample.tokenStep token =
         token := by
 
   constructor
@@ -303,7 +294,7 @@ theorem forwardEvent_eq_recoveredEvent_iff
 
     have hsource :
         token =
-          RoutedTokenization.tokenStep token :=
+          PacketExample.tokenStep token :=
 
       congrArg Prod.fst hevents
 
@@ -329,7 +320,7 @@ def eventOfDirection
     (direction :
       GlyphState.TemporalDirection)
     (token :
-      RoutedTokenization.Token) :
+      PacketExample.Token) :
     Event :=
 
   match direction with
@@ -343,7 +334,7 @@ def eventOfDirection
 
 @[simp]
 theorem eventOfDirection_forward
-    (token : RoutedTokenization.Token) :
+    (token : PacketExample.Token) :
 
     eventOfDirection
         GlyphState.TemporalDirection.forward
@@ -356,7 +347,7 @@ theorem eventOfDirection_forward
 
 @[simp]
 theorem eventOfDirection_recovered
-    (token : RoutedTokenization.Token) :
+    (token : PacketExample.Token) :
 
     eventOfDirection
         GlyphState.TemporalDirection.recovered
@@ -372,7 +363,7 @@ Temporal direction is recoverable from the directed event
 whenever the token moves.
 -/
 theorem direction_injective_at_moving_token
-    (token : RoutedTokenization.Token)
+    (token : PacketExample.Token)
     (hmoving : IsMoving token) :
 
     Function.Injective
@@ -455,7 +446,7 @@ The target of a forward event contains the evolved visible
 component.
 -/
 theorem forward_target_visible
-    (token : RoutedTokenization.Token) :
+    (token : PacketExample.Token) :
 
     targetPhaseRead
         GlyphState.InformationPhase.visible
@@ -463,7 +454,7 @@ theorem forward_target_visible
 
       Sum.inl
         (
-          MemoryEscrowRouted.visibleStep
+          PacketExample.visibleStep
             token.1
         ) := by
 
@@ -475,7 +466,7 @@ The target of a forward event contains the evolved escrow
 component.
 -/
 theorem forward_target_escrow
-    (token : RoutedTokenization.Token) :
+    (token : PacketExample.Token) :
 
     targetPhaseRead
         GlyphState.InformationPhase.escrow
@@ -483,7 +474,7 @@ theorem forward_target_escrow
 
       Sum.inr
         (
-          MemoryEscrowRouted.escrowStep
+          PacketExample.escrowStep
             token.2
         ) := by
 
@@ -619,7 +610,7 @@ phase chooses which token component is read at its target.
 -/
 def interpretView
     (view : View)
-    (token : RoutedTokenization.Token) :
+    (token : PacketExample.Token) :
     GlyphStateDynamics.PhaseData :=
 
   targetPhaseRead
@@ -637,7 +628,7 @@ by event orientation, while information phase remains
 genuinely encoded by the visible-versus-escrow sum branch.
 -/
 theorem temporal_orientation_realized
-    (token : RoutedTokenization.Token)
+    (token : PacketExample.Token)
     (hmoving : IsMoving token) :
 
     eventOfDirection

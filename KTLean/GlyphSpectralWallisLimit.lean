@@ -3,28 +3,21 @@ import Mathlib.Analysis.Real.Pi.Wallis
 import Mathlib.Tactic
 
 /-!
-# The Wallis Stream Converges to π / 2
+# The Rational Wallis Products Converge to π / 2
 
-## Formal status
+## Scope
 
-**Level 3 — Analytic identification of the derived KT Wallis stream.**
+This module proves that the real cast of the rational Wallis factor
+and finite product agrees at each index with Mathlib's corresponding
+factor and `Real.Wallis.W` product.
 
-Previous modules derived the discrete triadic factor
+The local contribution is the exact pointwise identification, including
+cast and denominator calculations. The analytic convergence theorem is
+Mathlib's `Real.Wallis.tendsto_W_nhds_pi_div_two`, transported through
+that identification. Consequently, the real products converge to
+`Real.pi / 2`, and twice the products converge to `Real.pi`.
 
-    Wₙ = (2n + 2)² / ((2n + 1)(2n + 3))
-
-and its finite rational product.
-
-Mathlib independently proves that the corresponding real Wallis
-product converges to `π / 2`.
-
-This module establishes that the cast of the KT rational product is
-exactly Mathlib's Wallis product at every finite stage. The analytic
-limit therefore follows without adding any new spectral assignment.
-
-The result is:
-
-    2 * limit(KT Wallis product) = π.
+The final reciprocal identity follows from positivity of `Real.pi`.
 -/
 
 namespace GlyphSpectralWallisLimit
@@ -36,7 +29,7 @@ open scoped Topology
 open GlyphSpectralWallisKernel
 
 /--
-The real-valued form of the previously derived rational Wallis factor.
+The real-valued form of the defined rational Wallis factor.
 -/
 noncomputable def realWallisFactor
     (n : Nat) :
@@ -92,7 +85,7 @@ theorem wallis_real_denominator_positive
   ]
 
 /--
-The real cast of the KT factor is exactly Mathlib's Wallis factor.
+The real cast of the rational factor is exactly Mathlib's Wallis factor.
 -/
 theorem realWallisFactor_eq_mathlib
     (n : Nat) :
@@ -129,7 +122,7 @@ theorem realWallisFactor_eq_mathlib
   ring
 
 /--
-The real cast of the previously derived finite rational product.
+The real cast of the defined finite rational product.
 -/
 noncomputable def realWallisProduct
     (n : Nat) :
@@ -166,8 +159,8 @@ theorem realWallisProduct_succ
   norm_cast
 
 /--
-The cast KT product equals Mathlib's finite Wallis product at every
-depth.
+The cast rational product equals Mathlib's finite Wallis product at
+every index.
 -/
 theorem realWallisProduct_eq_mathlib_W
     (n : Nat) :
@@ -199,7 +192,7 @@ theorem realWallisProduct_eq_mathlib_W
       ring
 
 /--
-The derived KT Wallis product converges to `π / 2`.
+The real cast of the rational Wallis product converges to `π / 2`.
 -/
 theorem tendsto_realWallisProduct_pi_div_two :
     Tendsto
@@ -225,7 +218,7 @@ theorem tendsto_realWallisProduct_pi_div_two :
     realWallisProduct_eq_mathlib_W n
 
 /--
-Doubling the finite KT Wallis products converges to π.
+Doubling the real casts of the finite Wallis products converges to π.
 -/
 theorem tendsto_two_mul_realWallisProduct_pi :
     Tendsto
@@ -254,7 +247,7 @@ theorem tendsto_two_mul_realWallisProduct_pi :
     ring_nf
 
 /--
-The reciprocal circle value is well-defined because π is nonzero.
+The circle constant π is nonzero.
 -/
 theorem pi_ne_zero :
     Real.pi ≠ 0 := by
@@ -274,88 +267,6 @@ theorem inverse_pi_mul_pi :
     inv_mul_cancel₀
       pi_ne_zero
 
-/--
-Orientation selects the reciprocal or direct circle value.
--/
-noncomputable def orientedCircleValue :
-    GlyphForcingOrientation.ForcedOrientation →
-      ℝ
-
-  | .forward =>
-      Real.pi⁻¹
-
-  | .reverse =>
-      Real.pi
-
-/--
-The two oriented circle values are reciprocal.
--/
-theorem orientedCircleValues_reciprocal :
-    orientedCircleValue
-        GlyphForcingOrientation.ForcedOrientation.forward
-      *
-    orientedCircleValue
-        GlyphForcingOrientation.ForcedOrientation.reverse =
-      1 := by
-
-  exact
-    inverse_pi_mul_pi
-
-/--
-The symbolic spectrum registers the same reciprocal circle pair.
--/
-theorem registered_circle_pair :
-    GlyphSpectrum.values[10]? =
-        some
-          (.inverse .circleConstant)
-      ∧
-    GlyphSpectrum.values[11]? =
-        some
-          .circleConstant := by
-
-  exact
-    circle_pair_registered
-
-/--
-Capstone theorem.
-
-The triadically derived rational Wallis product is pointwise identical
-to Mathlib's Wallis product. It therefore converges to `π / 2`, and
-doubling the limit produces π. Orientation supplies the reciprocal
-pair registered at glyphs 11 and 12.
--/
-theorem triadic_wallis_stream_forces_circle_pair :
-    Tendsto
-        realWallisProduct
-        atTop
-        (𝓝 (Real.pi / 2))
-      ∧
-    Tendsto
-        (fun n =>
-          2 * realWallisProduct n)
-        atTop
-        (𝓝 Real.pi)
-      ∧
-    Real.pi⁻¹ * Real.pi =
-        1
-      ∧
-    GlyphSpectrum.values[10]? =
-        some
-          (.inverse .circleConstant)
-      ∧
-    GlyphSpectrum.values[11]? =
-        some
-          .circleConstant := by
-
-  exact
-    ⟨
-      tendsto_realWallisProduct_pi_div_two,
-      tendsto_two_mul_realWallisProduct_pi,
-      inverse_pi_mul_pi,
-      registered_circle_pair.1,
-      registered_circle_pair.2
-    ⟩
-
 end GlyphSpectralWallisLimit
 
 #check GlyphSpectralWallisLimit.realWallisFactor
@@ -366,5 +277,3 @@ end GlyphSpectralWallisLimit
 #check GlyphSpectralWallisLimit.tendsto_realWallisProduct_pi_div_two
 #check GlyphSpectralWallisLimit.tendsto_two_mul_realWallisProduct_pi
 #check GlyphSpectralWallisLimit.inverse_pi_mul_pi
-#check GlyphSpectralWallisLimit.orientedCircleValue
-#check GlyphSpectralWallisLimit.triadic_wallis_stream_forces_circle_pair
