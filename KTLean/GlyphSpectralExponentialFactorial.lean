@@ -2,27 +2,20 @@ import KTLean.GlyphSpectralExponentialSeriesBridge
 import Mathlib.Tactic
 
 /-!
-# Factorial Form of the Triadic Exponential Stream
+# Factorial form of the chosen exponential recurrence
 
-## Formal status
+The term sequence is explicitly defined by
 
-**Level 2 — Exact finite identification of the recurrence terms.**
-
-The previously derived term sequence satisfies
-
-    T₀ = 1
+    T₀ = 1,
     Tₙ₊₁ = Tₙ / (n + 1).
 
-This module proves by induction that
-
-    Tₙ = 1 / n!.
-
-Consequently, the accumulated state is exactly the finite sum
+This module proves by induction that `Tₙ = 1 / n!`. Consequently, the
+accumulated state of that recurrence is exactly
 
     Sₙ = ∑ k in range (n + 1), 1 / k!.
 
-This supplies the standard finite exponential series in a form suitable
-for analytic identification with `Real.exp 1`.
+The result identifies the chosen recurrence with the standard finite
+exponential series. The recurrence and its initial value are inputs.
 -/
 
 namespace GlyphSpectralExponentialFactorial
@@ -108,7 +101,7 @@ theorem orbit_increment_eq_reciprocalFactorial
   ]
 
 /--
-The canonical finite exponential series through term `n`.
+The finite reciprocal-factorial series through term `n`.
 -/
 def factorialPartialSum
     (n : Nat) :
@@ -217,10 +210,10 @@ theorem first_four_reciprocalFactorials :
 /--
 Capstone theorem.
 
-The triadically generated exponential recurrence is exactly the
+The explicitly chosen exponential recurrence is exactly the
 reciprocal-factorial series.
 -/
-theorem triadic_exponential_stream_is_factorial_series :
+theorem exponential_stream_is_factorial_series :
     (∀ n : Nat,
       (orbit n).increment =
         1 / (n.factorial : ℚ))
@@ -268,4 +261,4 @@ end GlyphSpectralExponentialFactorial
 #check GlyphSpectralExponentialFactorial.factorialPartialSum_succ
 #check GlyphSpectralExponentialFactorial.unitExpPartialSum_eq_factorialPartialSum
 #check GlyphSpectralExponentialFactorial.orbit_accumulated_eq_factorialPartialSum
-#check GlyphSpectralExponentialFactorial.triadic_exponential_stream_is_factorial_series
+#check GlyphSpectralExponentialFactorial.exponential_stream_is_factorial_series

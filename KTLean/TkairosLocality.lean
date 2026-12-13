@@ -1,27 +1,20 @@
 import KTLean.Tkairos
-import KTLean.FanoRecovery
+import KTLean.PacketExample
 
 /-!
-# Tkairos Locality
+# Observation Maps and Visible Dynamics
 
-Tkairos does not act from omniscient access to the entire
-Kosmoplex.
+## Scope
 
-It acts on a complete state through a locality or observable
-projection.
+The generic part of this module defines observational equivalence, fibers,
+and visible factorization of a specified complete-state transition. It
+proves that a visible factorization preserves observational equivalence
+and supplies the corresponding recurrence for observed histories.
 
-This module formalizes:
-
-1. observational equivalence;
-2. locality-compatible Tkairos evolution;
-3. visible factorization of complete evolution;
-4. structured hidden residue inside one observable fiber;
-5. the routed Fano packet exchange as a concrete witness.
-
-The physical interpretation of the observable type as the
-complete four-dimensional world is not imposed here. This
-module establishes the abstract projection architecture on
-which that interpretation may later be built.
+The concrete example uses `PacketExample`: a complete pair of packets is
+observed through its block labels and payloads. Swapping packets commutes
+with this observation. Two explicitly different addresses with the same
+observed fields witness that the observation map is not injective.
 -/
 
 universe u v
@@ -426,8 +419,8 @@ Complete state for one routed exchange event.
 -/
 abbrev RoutedPair :=
 
-  FanoRecovery.PointPacket ×
-    FanoRecovery.PointPacket
+  PacketExample.PointPacket ×
+    PacketExample.PointPacket
 
 
 /--
@@ -456,8 +449,8 @@ def observeRoutedPair
     (pair : RoutedPair) :
     VisiblePair :=
 
-  YangBaxterRouting.mapPair
-    YangBaxterRouting.RoutedPacket.observable
+  PacketExample.mapPair
+    PacketExample.observable
     pair
 
 
@@ -468,7 +461,7 @@ def visibleExchange
     (pair : VisiblePair) :
     VisiblePair :=
 
-  YangBaxterRouting.crossing pair
+  PacketExample.swap pair
 
 
 /--
@@ -478,7 +471,7 @@ def routedTkairos :
     Tkairos.System RoutedPair where
 
   step :=
-    YangBaxterRouting.routedExchange
+    PacketExample.completeStep
 
 
 /--
@@ -510,7 +503,7 @@ theorem routed_realizes_visibleExchange :
   intro pair
 
   exact
-    YangBaxterRouting.observable_projection_commutes
+    PacketExample.observe_completeStep
       pair
 
 
@@ -567,10 +560,19 @@ theorem routed_hasHiddenResidue :
 
     routedLocalSystem.HasHiddenResidue := by
 
-  rcases
-      FanoRecovery.structured_route_residue_exists
-    with
-      ⟨left, right, hne, hobservable, _⟩
+  let left : PacketExample.PointPacket :=
+    {
+      block := CayleyDicksonQuaternion.Block.first
+      address := ⟨0, 0⟩
+      payload := (0 : Fano.Point)
+    }
+
+  let right : PacketExample.PointPacket :=
+    {
+      block := CayleyDicksonQuaternion.Block.first
+      address := ⟨1, 0⟩
+      payload := (0 : Fano.Point)
+    }
 
   refine
     ⟨
@@ -582,33 +584,12 @@ theorem routed_hasHiddenResidue :
 
   · intro hpairs
 
-    have hfirst :
-        left = right := by
+    have hrow : (0 : Nat) = 1 :=
+      congrArg (fun pair : RoutedPair => pair.1.address.row) hpairs
 
-      exact congrArg Prod.fst hpairs
+    exact Nat.zero_ne_one hrow
 
-    exact hne hfirst
-
-  · change
-      observeRoutedPair
-          (left, left) =
-        observeRoutedPair
-          (right, left)
-
-    unfold observeRoutedPair
-    unfold YangBaxterRouting.mapPair
-
-    change
-      (
-        YangBaxterRouting.RoutedPacket.observable left,
-        YangBaxterRouting.RoutedPacket.observable left
-      ) =
-      (
-        YangBaxterRouting.RoutedPacket.observable right,
-        YangBaxterRouting.RoutedPacket.observable left
-      )
-
-    rw [hobservable]
+  · rfl
 
 /--
 The complete routed state contains more information than

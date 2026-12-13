@@ -1,18 +1,15 @@
 import KTLean.MonadTrivialization
 
 /-!
-# Monad projection
+# Invariant and equivariant projections
 
-A monad lives on the substrate side, before tokenization.
+This module defines projections from the monad space relative to an
+arbitrary supplied `MonadAction.FrameAction`.
 
-This module formalizes lawful maps from complete monads into
-pre-tokenized output spaces.
-
-Scalar physical projections must be invariant under lawful substrate
-frame transport. Frame-bearing projections may instead be equivariant
-under an explicit action on their codomain.
-
-No dimensional units are introduced here.
+A scalar projection includes its invariance proof as a field. A
+covariant projection includes an action on its output and an
+equivariance proof. The results concern these supplied structures and
+their behavior under composition, coordinates, and orbit quotients.
 -/
 
 namespace KTLean
@@ -33,11 +30,8 @@ variable
 -/
 
 /--
-A lawful scalar projection from complete substrate monads into a
-pre-tokenized output type.
-
-The projection is required to be invariant under every lawful
-substrate-frame transformation.
+A projection from monads to an output type, supplied together with a
+proof of invariance under the given frame action.
 -/
 structure ScalarProjection
     (Output : Type v) where
@@ -60,18 +54,18 @@ variable
   (P : ScalarProjection A Output)
 
 /--
-A scalar projection is physically admissible by construction.
+A scalar projection carries an invariance proof as part of its structure.
 -/
-theorem physicallyAdmissible :
+theorem invariantObservable :
 
-    MonadInvariant.PhysicallyAdmissible
+    MonadInvariant.FrameInvariant
       A
       P.project := by
 
   exact P.invariant
 
 /--
-A scalar projection is constant on every lawful monad orbit.
+A scalar projection is constant on every orbit of the supplied action.
 -/
 theorem constant_on_orbit
     {left right : KTMonad.Monad}
@@ -124,7 +118,7 @@ theorem onOrbitSpace_classOf
 
 /--
 A scalar projection cannot distinguish two monads belonging to the same
-lawful substrate-frame orbit.
+orbit of the supplied action.
 -/
 theorem eq_of_same_orbit_class
     {left right : KTMonad.Monad}
@@ -171,7 +165,7 @@ def inCoordinates
 
 /--
 The coordinate expression of a scalar projection is unchanged under
-lawful transport of the trivialization.
+transport of the trivialization by the supplied action.
 -/
 theorem inCoordinates_transport
     {Coordinates : Type v}
@@ -206,7 +200,7 @@ theorem inCoordinates_transport
 -/
 
 /--
-Deterministic postprocessing of a scalar projection remains a lawful
+Deterministic postprocessing of a scalar projection remains an invariant
 scalar projection.
 
 This remains pre-tokenized unless the transform itself belongs to a
@@ -368,13 +362,13 @@ def ScalarProjection.toCovariant
       P.invariant
 
 /-!
-## Identity substrate projection
+## Identity equivariant projection
 -/
 
 /--
-The identity map on monads is a covariant substrate projection.
+The identity map on monads is equivariant under the supplied action.
 
-It is not a scalar physical projection, because the complete monad
+It is not asserted to be an invariant scalar projection: the complete monad
 itself transforms under a frame change.
 -/
 def identityCovariantProjection :

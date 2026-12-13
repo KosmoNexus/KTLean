@@ -1,0 +1,139 @@
+{
+  "recorded_at_utc": "2026-12-13T18:12:27.386091+00:00",
+  "base_commit": "f3775b030e7fa458f8cee7835b4cb6eb11a62c7c",
+  "branch": "audit/prune-2026-12-13",
+  "toolchain": {
+    "pin": "leanprover/lean4:v4.31.0",
+    "lean_version": "4.31.0",
+    "lean_commit": "68218e876d2a38b1985b8590fff244a83c321783",
+    "lake_version": "5.0.0-src+68218e8",
+    "dependency_pins_unchanged": true,
+    "lake_manifest_sha256": "4829c4e72fa98165d54e124fedb15089602e3a4d4bba4db92c8d41034aa1046a"
+  },
+  "default_build": {
+    "command": "lake build",
+    "environment": {
+      "LEAN_NUM_THREADS": "4"
+    },
+    "exit_code": 0,
+    "jobs": 3472,
+    "compiler_error_lines": 0,
+    "warning_lines": 1,
+    "result": "Build completed successfully (3472 jobs).",
+    "log_sha256": "3410197fca4e7fcb2c2a2f5a87fbcf4ec01a224ffa51f08051321e91d33d0c52"
+  },
+  "coverage": {
+    "command": "python3 scripts/check_retained_corpus.py --require-built",
+    "exit_code": 0,
+    "retained_modules": 120,
+    "retired_modules_absent": 68,
+    "local_imports_checked": 148,
+    "expected_compiled_modules_including_root": 121,
+    "present_olean_files": 121,
+    "stdout": "Audit inventory: 120 retained modules; 68 retired modules absent.\nLocal import closure: 148 imports checked.\nDefault build selects all 121 modules, including the KTLean root.\nCompiled coverage: all 121 expected .olean files are present.\n"
+  },
+  "source_snapshot": {
+    "active_lean_tree_sha256": "3b6ee46ce25d274aac27a86697615a67593e3ddfc2ab3930f76b9ca5c115f20e",
+    "manifest_sha256": "774c12eb4eee970c8b1d18f2def2fcd9d37b08c6901ffbe26af1374648aa4d8c",
+    "lakefile_sha256": "1055d301315735163bba740b95969c07078ad1bde97c9b0f7214c454dfd37ffc",
+    "all_active_sources_older_than_successful_build_log": true,
+    "diff_whitespace_check_exit_code": 0
+  },
+  "axiom_audit": {
+    "command": "lake env lean KTLean/AxiomAudit.lean",
+    "exit_code": 0,
+    "stdout_file": "AxiomAuditOutput.txt",
+    "stdout_sha256": "55422ea1ef34cf4fe7208f784d447966251418f26c7f34693abdd28052596f87",
+    "declarations": 45,
+    "unique_axioms": 4,
+    "axiom_occurrence_counts": {
+      "propext": 45,
+      "Classical.choice": 31,
+      "Quot.sound": 34,
+      "FanoAutomorphismCardinality.card_automorphism._native.native_decide.ax_1_1": 1
+    },
+    "standard_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "nonstandard_axioms": [
+      "FanoAutomorphismCardinality.card_automorphism._native.native_decide.ax_1_1"
+    ],
+    "declarations_with_nonstandard_axioms": [
+      {
+        "declaration": "FanoAutomorphismCardinality.card_automorphism",
+        "axioms": [
+          "FanoAutomorphismCardinality.card_automorphism._native.native_decide.ax_1_1"
+        ]
+      }
+    ],
+    "nonstandard_dependency_source_unchanged_from_base": true
+  },
+  "warning": {
+    "source": "KTLean/SevenForcingOrbitFiber.lean",
+    "line": 132,
+    "declaration": "SevenForcingOrbitFiber.fiber_eq_representative_or_partner",
+    "linter": "unusedSectionVars",
+    "message": "automatically included section variable [DecidableEq Point] is unused",
+    "source_unchanged_from_base": true,
+    "suppressed": false
+  },
+  "source_inventory_check": {
+    "base_commit": "f3775b030e7fa458f8cee7835b4cb6eb11a62c7c",
+    "base_module_count": 187,
+    "retained_module_count": 120,
+    "base_source_lines": 66706,
+    "retained_source_lines": 33889,
+    "source_lines_removed_net": 32817,
+    "frozen_modules_unchanged": {
+      "OctonionUnits": true,
+      "OctonionUnitTriples": true,
+      "OctonionFanoBridge": true,
+      "OctonionOrientation": true,
+      "OctonionComplexPlanes": true,
+      "OctonionEuler": true
+    },
+    "source_token_scan": {
+      "sorry": 0,
+      "sorryAx": 0,
+      "axiom": 0,
+      "native_decide": 16
+    },
+    "scan_occurrences": {
+      "sorry": [],
+      "sorryAx": [],
+      "axiom": [],
+      "native_decide": [
+        {
+          "path": "KTLean/FanoAutomorphismCardinality.lean",
+          "uses": 1
+        },
+        {
+          "path": "KTLean/FanoAutomorphismFrame.lean",
+          "uses": 1
+        },
+        {
+          "path": "KTLean/FanoFrame.lean",
+          "uses": 1
+        },
+        {
+          "path": "KTLean/FrobeniusOrbit.lean",
+          "uses": 8
+        },
+        {
+          "path": "KTLean/GlyphAddressFrobenius.lean",
+          "uses": 2
+        },
+        {
+          "path": "KTLean/GlyphTable.lean",
+          "uses": 2
+        },
+        {
+          "path": "KTLean/GlyphTableProvenance.lean",
+          "uses": 1
+        }
+      ]
+    }
+  }
+}

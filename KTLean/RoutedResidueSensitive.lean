@@ -1,22 +1,24 @@
-import KTLean.RoutedProjectionProvenance
+import KTLean.PacketExample
 import KTLean.QuasiStochastic
 
 namespace KTLean
 
 namespace RoutedResidueSensitive
 
-open RoutedProjectionProvenance
+/-!
+# A Defined Address-Dependent Packet Update
 
-/-
-The ordinary routed exchange preserves provenance but does not use it
-to determine the next visible state.
+## Scope
 
-Here we introduce a minimal address-sensitive interaction. The Pascal
-control carried by each packet determines whether its visible
-Cayley–Dickson block is preserved or switched.
+This module chooses an update that switches a packet's block exactly when
+its Pascal-modulo-three control is negative. The address and payload remain
+unchanged. Two explicit states with equal observations and different
+addresses then have unequal successor observations.
 
-The address remains absent from the local view, but it has an explicit
-and lawful effect on later visible evolution.
+The result is a deterministic example of the formal `ResidueSensitive`
+and `QuasiStochastic` predicates: the current observed fields alone do not
+determine the next observation. The update rule is part of the example's
+definition.
 -/
 
 /--
@@ -58,12 +60,12 @@ The Pascal address and payload are retained, while the visible block is
 updated according to the control state derived from the address.
 -/
 def packetStep
-    (packet : FanoRecovery.PointPacket) :
-    FanoRecovery.PointPacket where
+    (packet : PacketExample.PointPacket) :
+    PacketExample.PointPacket where
 
   block :=
     applyControlToBlock
-      (BraidedQuaternion.controlAt packet.address)
+      (PacketExample.controlAt packet.address)
       packet.block
 
   address :=
@@ -77,8 +79,8 @@ Apply the address-sensitive packet step to both packets in a complete
 routed state.
 -/
 def completeStep
-    (complete : MemoryEscrowRouted.CompleteState) :
-    MemoryEscrowRouted.CompleteState :=
+    (complete : PacketExample.CompleteState) :
+    PacketExample.CompleteState :=
   (
     packetStep complete.1,
     packetStep complete.2
@@ -90,12 +92,12 @@ routed admissible projection.
 -/
 def dynamics :
     ProjectionDynamics
-      MemoryEscrowRouted.CompleteState
-      MemoryEscrowRouted.VisibleState
-      MemoryEscrowRouted.EscrowRecord where
+      PacketExample.CompleteState
+      PacketExample.VisibleState
+      PacketExample.EscrowRecord where
 
   projection :=
-    routedAdmissibleProjection
+    PacketExample.admissibleProjection
 
   completeStep :=
     completeStep
@@ -108,25 +110,25 @@ def dynamics :
 An address carrying positive Pascal control.
 -/
 def positiveAddress :
-    BraidedQuaternion.PascalAddress :=
+    PacketExample.Address :=
   ⟨0, 0⟩
 
 /--
 An address carrying negative Pascal control.
 -/
 def negativeAddress :
-    BraidedQuaternion.PascalAddress :=
+    PacketExample.Address :=
   ⟨2, 1⟩
 
 @[simp]
 theorem positiveAddress_control :
-    BraidedQuaternion.controlAt positiveAddress =
+    PacketExample.controlAt positiveAddress =
       PascalMod3.Control.positive := by
   rfl
 
 @[simp]
 theorem negativeAddress_control :
-    BraidedQuaternion.controlAt negativeAddress =
+    PacketExample.controlAt negativeAddress =
       PascalMod3.Control.negative := by
   rfl
 
@@ -135,7 +137,7 @@ The two witness states use the same visible packet data but different
 Pascal-address provenance in the first packet.
 -/
 def witnessPositive :
-    MemoryEscrowRouted.CompleteState :=
+    PacketExample.CompleteState :=
   (
     {
       block :=
@@ -161,7 +163,7 @@ but the first packet carries negative rather than positive Pascal
 control.
 -/
 def witnessNegative :
-    MemoryEscrowRouted.CompleteState :=
+    PacketExample.CompleteState :=
   (
     {
       block :=
@@ -321,8 +323,8 @@ for every complete routed state.
 -/
 theorem no_complete_visibleStep :
     ∀ visibleStep :
-        MemoryEscrowRouted.VisibleState →
-          MemoryEscrowRouted.VisibleState,
+        PacketExample.VisibleState →
+          PacketExample.VisibleState,
       ¬ dynamics.CommutesWithProjection visibleStep := by
   exact
     ProjectionDynamics.no_visibleStep_of_quasiStochastic
@@ -334,8 +336,8 @@ Despite quasi-stochastic visible behavior, each complete state still
 has one explicitly determined complete successor.
 -/
 theorem complete_successor_is_determined
-    (complete : MemoryEscrowRouted.CompleteState) :
-    ∃ next : MemoryEscrowRouted.CompleteState,
+    (complete : PacketExample.CompleteState) :
+    ∃ next : PacketExample.CompleteState,
       next = dynamics.completeStep complete := by
   exact
     ⟨dynamics.completeStep complete, rfl⟩

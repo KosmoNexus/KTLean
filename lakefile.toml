@@ -1,6 +1,6 @@
 name = "KTLean"
 version = "0.1.0"
-defaultTargets = ["ktlean"]
+defaultTargets = ["KTLean"]
 
 [[require]]
 name = "mathlib"
@@ -9,7 +9,6 @@ rev = "v4.31.0"
 
 [[lean_lib]]
 name = "KTLean"
-
-[[lean_exe]]
-name = "ktlean"
-root = "Main"
+# Compile the root and every retained module independently. An umbrella import
+# would conflate components that currently use the same unqualified names.
+globs = ["KTLean.*"]

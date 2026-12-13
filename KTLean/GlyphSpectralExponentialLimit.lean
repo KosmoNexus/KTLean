@@ -4,26 +4,18 @@ import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 import Mathlib.Tactic
 
 /-!
-# Analytic Limit of the Triadic Exponential Stream
+# Limit of the chosen exponential recurrence
 
-## Formal status
+The preceding modules prove that the explicitly defined recurrence
+with `T₀ = S₀ = 1`, `Tₙ₊₁ = Tₙ / (n + 1)`, and
+`Sₙ₊₁ = Sₙ + Tₙ₊₁` has
 
-**Level 2 — Analytic identification of the generated stream.**
-
-The preceding modules established that the triadically generated
-increment sequence is
-
-    Tₙ = 1 / n!
-
-and that the accumulated state is the finite sum
-
+    Tₙ = 1 / n!,
     Sₙ = ∑ k in range (n + 1), 1 / k!.
 
 This module transports those rational partial sums into `ℝ` and proves
-that they converge to `Real.exp 1`.
-
-Thus the generated exponential stream is analytically identified with
-Euler's number.
+that they converge to `Real.exp 1`. The conclusion is a property of
+the stated recurrence and initial values.
 -/
 
 namespace GlyphSpectralExponentialLimit
@@ -163,11 +155,11 @@ theorem orbit_accumulated_tendsto_exp_one :
 /--
 Capstone theorem.
 
-The triadically generated exponential stream has reciprocal-factorial
+The explicitly chosen exponential stream has reciprocal-factorial
 increments, exact finite factorial partial sums, and accumulated state
 converging to Euler's number.
 -/
-theorem triadic_exponential_stream_converges_to_e :
+theorem exponential_stream_converges_to_e :
     (∀ n : Nat,
       (orbit n).increment =
         1 / (n.factorial : ℚ))
@@ -214,4 +206,4 @@ end GlyphSpectralExponentialLimit
 #check GlyphSpectralExponentialLimit.reciprocalFactorial_hasSum_exp_one
 #check GlyphSpectralExponentialLimit.realFactorialPartialSum_tendsto_exp_one
 #check GlyphSpectralExponentialLimit.orbit_accumulated_tendsto_exp_one
-#check GlyphSpectralExponentialLimit.triadic_exponential_stream_converges_to_e
+#check GlyphSpectralExponentialLimit.exponential_stream_converges_to_e

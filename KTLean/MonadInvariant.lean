@@ -1,21 +1,14 @@
 import KTLean.MonadAction
 
 /-!
-# Monad invariants
+# Monad invariants under a supplied group action
 
-A complete monad contains both a glyph and one realized walk state.
-A physical substrate statement may not depend on a preferred
-trivialization of that monad.
+For an arbitrary supplied `MonadAction.FrameAction`, this module defines
+invariant predicates, invariant observables, and equivariant observables.
+It proves closure under logical operations and postprocessing.
 
-This module separates three kinds of construction:
-
-1. invariant predicates;
-2. invariant scalar observables;
-3. equivariant, frame-covariant observables.
-
-Invariant outputs are unchanged by substrate-frame transport.
-Equivariant outputs may change, but only according to an explicitly
-declared action on their codomain.
+The action and any action on an observable's codomain are inputs.
+`FrameInvariant` is a descriptive alias for `InvariantObservable`.
 -/
 
 namespace KTLean
@@ -37,7 +30,7 @@ variable
 
 /--
 A predicate on complete monads is invariant when its truth value is
-unchanged by every lawful substrate-frame transformation.
+unchanged by every transformation in the supplied action.
 -/
 def InvariantPredicate
     (P : KTMonad.Monad → Prop) :
@@ -311,7 +304,7 @@ theorem InvariantPredicate.iff
 -/
 
 /--
-A scalar observable is invariant when every lawful frame transformation
+A scalar observable is invariant when every transformation in the supplied action
 leaves its value unchanged.
 -/
 def InvariantObservable
@@ -343,7 +336,7 @@ theorem invariantObservable_const
 /--
 Postcomposition preserves invariance.
 
-A frame-invariant substrate quantity remains invariant after any
+An observable invariant under the supplied action remains invariant after any
 deterministic reinterpretation of its value.
 -/
 theorem InvariantObservable.comp
@@ -474,7 +467,7 @@ An observable is equivariant when transporting the input monad is
 equivalent to transporting the output by an explicitly declared
 codomain action.
 
-This is the lawful alternative to scalar invariance for quantities that
+This describes compatibility with a supplied codomain action for quantities that
 carry frame-dependent components.
 -/
 def EquivariantObservable
@@ -578,17 +571,14 @@ theorem equivariantObservable_identity :
   rfl
 
 /-!
-## Physical admissibility
+## Frame invariance
 -/
 
 /--
-A scalar monad observable is physically admissible at the substrate
-level precisely when it is invariant under every lawful frame
-transformation.
-
-This name records the zero-preferred-frame build principle.
+A descriptive alias for invariance of an observable under the supplied
+frame action. The action and the invariance proof are explicit inputs.
 -/
-abbrev PhysicallyAdmissible
+abbrev FrameInvariant
     {Value : Type v}
     (observable :
       KTMonad.Monad → Value) :
@@ -597,20 +587,20 @@ abbrev PhysicallyAdmissible
   InvariantObservable A observable
 
 /--
-Physical admissibility is preserved under deterministic
+Invariance under the supplied frame action is preserved under deterministic
 postprocessing.
 -/
-theorem PhysicallyAdmissible.comp
+theorem FrameInvariant.comp
     {Value : Type v}
     {Output : Type w}
     {observable :
       KTMonad.Monad → Value}
     (hadmissible :
-      PhysicallyAdmissible A observable)
+      FrameInvariant A observable)
     (transform :
       Value → Output) :
 
-    PhysicallyAdmissible A
+    FrameInvariant A
       (fun monad =>
         transform (observable monad)) := by
 

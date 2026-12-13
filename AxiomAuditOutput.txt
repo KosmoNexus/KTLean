@@ -1,50 +1,64 @@
-'KTGlyph.card_glyph' depends on axioms: [propext, Classical.choice, Quot.sound]
-'KTMonad.card_monad' depends on axioms: [propext, Classical.choice, Quot.sound]
-'KTMonad.card_monad_eq_glyph_times_four' depends on axioms: [propext, Classical.choice, Quot.sound]
-'KTMonad.card_monad_prime_structure' depends on axioms: [propext, Classical.choice, Quot.sound]
-'QuaternionWitness.composition_leftMul_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
-'QuaternionWitness.composition_existsUnique_left_solution' depends on axioms: [propext, Classical.choice, Quot.sound]
-'CayleyDicksonQuaternion.routedMul_eq_cdMul' depends on axioms: [propext, Quot.sound]
-'HurwitzBoundary.quaternion_finrank' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HurwitzBoundary.carrier_finrank' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HurwitzBoundary.carrier_reaches_maximal_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
-'HurwitzBoundary.carrier_is_quaternion_doubling' depends on axioms: [propext, Classical.choice, Quot.sound]
-'KTLean.RoutedResidueSensitive.witness_states_ne' depends on axioms: [propext]
-'KTLean.RoutedResidueSensitive.witness_residues_ne' depends on axioms: [propext]
-'KTLean.RoutedResidueSensitive.witness_next_observations_ne' depends on axioms: [propext]
-'KTLean.RoutedResidueSensitive.dynamics_noninjectiveView' depends on axioms: [propext]
-'KTLean.RoutedResidueSensitive.dynamics_residueSensitive' depends on axioms: [propext]
-'KTLean.RoutedResidueSensitive.dynamics_quasiStochastic' depends on axioms: [propext]
-'KTLean.RoutedResidueSensitive.dynamics_not_visiblyClosed' depends on axioms: [propext]
-'KTLean.RoutedResidueSensitive.no_complete_visibleStep' depends on axioms: [propext]
-'KTLean.MonadOrbit.physicallyAdmissible_factors_through_orbit' depends on axioms: [propext]
-'KTLean.MonadProjection.ScalarProjection.constant_on_orbit' does not depend on any axioms
-'KTLean.MonadProjection.ScalarProjection.onOrbitSpace_classOf' depends on axioms: [propext]
-'KTLean.MonadProjection.ScalarProjection.eq_of_same_orbit_class' depends on axioms: [propext]
-'KTLean.MonadProjection.ScalarProjection.inCoordinates_transport' depends on axioms: [propext]
-'FanoRecovery.recoveredLines_eq_fanoLines' depends on axioms: [propext, Classical.choice, Quot.sound]
-'FanoRecovery.braid_paths_recover_same_exteriorBlock' depends on axioms: [propext, Quot.sound]
-'FanoRecovery.structured_route_residue_exists' depends on axioms: [propext]
-'FanoRecovery.recovery_ignores_route_residue' depends on axioms: [propext, Quot.sound]
-'OperationNormalForm.unique_normal_form' depends on axioms: [propext, Quot.sound]
-'OperationNormalForm.lawful_operation_card' depends on axioms: [propext, Classical.choice, Quot.sound]
-'OperationNormalForm.lawful_operation_card_prime_structure' depends on axioms: [propext, Classical.choice, Quot.sound]
-'PrimitiveRecurrence.double_cover_arithmetic_dichotomy' depends on axioms: [propext, Quot.sound]
-'PrimitiveRecurrence.primitive_recurrence_not_sufficient_for_primality' depends on axioms: [propext,
+'OctonionUnits.cdMul_unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OctonionUnits.unit_zero_identity' depends on axioms: [propext]
+'OctonionUnits.imaginary_unit_sq' depends on axioms: [propext]
+'OctonionUnits.imaginary_units_anticommute' depends on axioms: [propext]
+'OctonionUnits.imaginary_product_is_third' depends on axioms: [propext]
+'OctonionUnitTriples.third_is_product_index' depends on axioms: [propext]
+'OctonionUnitTriples.third_self' depends on axioms: [propext]
+'OctonionUnitTriples.third_comm' depends on axioms: [propext]
+'OctonionUnitTriples.third_left' depends on axioms: [propext]
+'OctonionUnitTriples.tripleSystem_nondegenerate' depends on axioms: [propext, Quot.sound]
+'OctonionUnitTriples.card_imaginary_units' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OctonionFanoBridge.toFano_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OctonionFanoBridge.toFano_surjective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OctonionFanoBridge.toFano_third' depends on axioms: [propext]
+'OctonionFanoBridge.imaginary_units_are_fano' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OctonionOrientation.reversal_flips_sign' depends on axioms: [propext]
+'OctonionOrientation.sign_is_cyclic_on_lines' depends on axioms: [propext]
+'OctonionComplexPlanes.plane_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OctonionComplexPlanes.plane_one' depends on axioms: [propext, Quot.sound]
+'OctonionComplexPlanes.plane_unit' depends on axioms: [propext, Quot.sound]
+'OctonionComplexPlanes.plane_injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OctonionEuler.turn_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OctonionEuler.turn_eq_carry_exp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OctonionEuler.carry_mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OctonionEuler.euler_identity' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OctonionEuler.half_turn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OctonionEuler.half_turns_coincide' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OctonionEuler.quarter_turn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OctonionEuler.quarter_turns_close' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OctonionEuler.turn_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'OctonionEuler.full_turn' depends on axioms: [propext, Classical.choice, Quot.sound]
+'SevenForcingCapstone.seven_is_least_nondegenerate_cardinality' depends on axioms: [propext,
  Classical.choice,
  Quot.sound]
-'PrimitiveRecurrence.recurrence_boundary' depends on axioms: [propext, Classical.choice, Quot.sound]
-'SpinorIrreducibility.prime_of_primitive_indecomposable' depends on axioms: [propext, Quot.sound]
-'SpinorIrreducibility.PrimeMode.period_prime' depends on axioms: [propext, Quot.sound]
-'SpinorIrreducibility.PrimeMode.no_proper_nontrivial_divisor' depends on axioms: [propext, Quot.sound]
-'SpinorIrreducibility.spinor_prime_boundary' depends on axioms: [propext, Quot.sound]
-'ReversibleStep.history_recovers_initial' does not depend on any axioms
-'ReversibleStep.recoverN_stepN' does not depend on any axioms
-'ReversibleStep.stepN_recoverN' does not depend on any axioms
-'ReversibleStep.history_eq_stepN' does not depend on any axioms
-'RoutedTokenization.encode_bijective' does not depend on any axioms
-'RoutedTokenization.completeStep_conjugate' depends on axioms: [Quot.sound]
-'RoutedTokenization.tokenStep_bijective' does not depend on any axioms
-'RoutedTokenization.token_recovery' does not depend on any axioms
-'RoutedTokenization.tokenHistory_recovers_initial' does not depend on any axioms
-'RoutedTokenization.complete_eq_of_token_eq' does not depend on any axioms
+'SevenForcingCapstone.cardinal_minimal_nondegenerate_card_eq_seven' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'FanoAutomorphismCardinality.card_automorphism' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ FanoAutomorphismCardinality.card_automorphism._native.native_decide.ax_1_1]
+'HurwitzBoundary.quaternion_finrank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'HurwitzBoundary.carrier_finrank' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlyphSpectralFibonacci.existsUnique_positiveStableRatio' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlyphSpectralFibonacci.inversePhi_mul_phi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GlyphSpectralExponentialLimit.orbit_accumulated_tendsto_exp_one' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GlyphSpectralWallisLimit.tendsto_realWallisProduct_pi_div_two' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GlyphSpectralWallisLimit.inverse_pi_mul_pi' depends on axioms: [propext, Classical.choice, Quot.sound]
+'GravityRegistrationCertificate.conjecturedPairCoupling_enclosure' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GravityRegistrationCertificate.conjecturedPairCoupling_enclosure_codata2022' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GravityRegistrationCertificate.conjecturedRegistration_enclosure_codata2022' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'GravityRegistrationCertificate.conjecturedPairCoupling_enclosure_kosmoplex' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

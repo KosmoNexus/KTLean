@@ -1,27 +1,23 @@
 import KTLean.Fano
-import KTLean.RoutedTokenization
+import KTLean.Flux
 import Mathlib.Data.Fintype.Card
+import Mathlib.Data.Fintype.Prod
 
 /-!
-# Admissible Local Operations
+# A chosen Fano coordinate carrier
 
-This module constructs the first finite candidate space from
-the structural coordinates already present in KT:
+This module defines a finite product with three supplied factors:
 
 1. one of seven Fano line addresses;
-2. one of three roles within the local triad;
+2. one of three explicitly defined roles;
 3. one of two orientations.
 
-The resulting coordinate space contains exactly
+It proves that this chosen carrier has cardinality `7 × 3 × 2 = 42`.
+The factors of size three and two enter through the type definitions.
 
-    7 × 3 × 2 = 42
-
-distinct admissible local operations.
-
-This is not yet a global classification theorem saying that
-every lawful KT operation must possess this form. It is the
-construction of the finite normal-form candidate on which
-that later theorem can be built.
+The coordinate representation and its selected Fano point are defined
+here. `OperationNormalForm` relates this carrier to an explicitly stated
+oriented frame law; classification is relative to that law.
 -/
 
 namespace AdmissibleOperation

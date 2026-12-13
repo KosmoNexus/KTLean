@@ -1,3 +1,23 @@
+# 2026-12-13 — Spreadsheet-guided pruning
+
+The maintained corpus is now organized by the disposition manifest in
+`audit/ModuleDisposition.csv`. Retired 68 flagged source modules, removed
+contaminated endpoints from four mixed modules, consolidated needed packet
+record operations, and preserved the six verified octonion/Euler files.
+The default build now selects the whole retained library. Documentation and
+selected theorem dependency records are regenerated for this corpus.
+
+See `audit/PruningReport.md` for the exact decisions, retained mathematical
+results, API changes, and verification evidence.
+
+## Historical notebook
+
+The entries below are preserved as a record of earlier development. Their
+claims, intended dependency graph, and module counts describe earlier project
+states and are superseded by the current audit records.
+
+---
+
 # The Laboratory Notebook of The KTLean Project
 
 "The papers explain the theory.

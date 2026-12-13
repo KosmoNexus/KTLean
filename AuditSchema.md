@@ -1,36 +1,48 @@
-# KTLean Verification and Provenance Audit Schema
+# KTLean audit records
 
-## Purpose
+The audit records separate three questions: which sources are maintained,
+which formal propositions compile, and what those propositions establish
+about the intended model.
 
-KTLean is a formally verified reconstruction program in theoretical physics.
+## Module inventory
 
-Lean verifies that theorem statements follow from encoded definitions, assumptions, and imported results. Lean does not determine whether those definitions faithfully represent the intended mathematics or whether the resulting formal system corresponds to physical reality.
+`audit/ModuleDisposition.csv` records one row per audited module, the six
+later octonion/Euler modules, and the consolidated packet example. Its fields
+are `module`, `verdict`, `recommended_action`, `disposition`, and `reason`.
+The spreadsheet's original records are preserved in `audit/SourceAudit.json`
+with its SHA-256 digest and the source commit.
 
-This audit layer therefore records:
+`retire` means the source is absent from the maintained build. `retain`
+means it remains; `retain_cleaned` means it remains with the cleanup described
+in the pruning report. `new_verified` identifies the six verified additions
+after the spreadsheet audit. Every retained source has exactly one inventory
+row. `scripts/check_retained_corpus.py` enforces this correspondence and local
+import closure.
 
-1. the provenance of each load-bearing definition;
-2. the logical dependencies of each terminal theorem;
-3. the distinction between formal consequence and physical interpretation;
-4. any divergence between source statements and Lean encodings;
-5. the conditions under which a result would fail or require revision.
+## Definition provenance
 
-The governing direction of fit is:
+`DefinitionLedger.csv` is a selected, nonexhaustive ledger. Each row records
+the Lean declaration, module, input or construction status, what is supplied,
+and the resulting scope. A formula being defined does not show that the
+theory uniquely selects that formula. Source interpretation is recorded as
+unproved when no correspondence theorem is available.
 
-> The program bends to reality. Reality does not bend to preserve the program.
+## Theorem verification
 
----
+`KTLean/AxiomAudit.lean` is the executable list of selected theorem dependency
+queries. `AxiomAuditOutput.txt` is the captured Lean output.
+`VerificationManifest.csv` indexes those results, their source module, the
+toolchain, and the verification date. This is a sample of theorem dependencies;
+the default build separately checks every retained source module.
 
-# 1. Definition Audit Record
+The records must report `native_decide` dependencies when present. Standard
+logical axioms, supplied theorem hypotheses, and empirical or physical
+interpretations are different kinds of evidence and must not be conflated.
+`CriticalTheoremAudit.md` describes the scope of the selected results.
 
-Each substantive definition should receive one record.
+## Changes to the corpus
 
-## Required fields
-
-### Lean name
-
-Fully qualified declaration name.
-
-Example:
-
-```text
-KTMonad.Monad
+Any source addition or retirement must update the module inventory. Changes
+to audited declarations must regenerate their dependency output and manifest.
+Retired files are recoverable from the base commit recorded in the pruning
+report; they are not kept on the active Lean import path.

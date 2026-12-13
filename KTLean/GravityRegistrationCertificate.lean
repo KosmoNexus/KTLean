@@ -1,5 +1,4 @@
 import KTLean.GravityRegistrationConjecture
-import KTLean.PhysicalAlphaCertifiedValue
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Tactic
@@ -12,10 +11,7 @@ import Mathlib.Tactic
 **Certified numerical enclosures of a conjectured formula. The
 enclosures are theorems. The conjecture is not asserted.**
 
-## Developmental predecessors
-
-* `GravityRegistrationConjecture`
-* `PhysicalAlphaCertifiedValue`
+## Formula
 
 `GravityRegistrationConjecture` defines the conjectured registration and
 pair coupling
@@ -42,16 +38,13 @@ inputs, each stated for `x = 1 / alpha`.
        5.9061752918035e-39 < g(1/x) < 5.9061752918036e-39.
 
 The number `137.035999177` is the CODATA 2022 recommended value of
-`1 / alpha`, entered as an exact rational. The interval in item 3 is the
-enclosure reported for the corrected Kosmoplex expression (see
-`PhysicalAlphaProjectionCorrection`). Both are inputs. This module does
-not assert that `alpha` takes either value. The interval in item 1
-contains both.
+`1 / alpha`, entered as an exact rational. The interval in item 3 is supplied as a separate rational input window.
+This module does not certify an alpha expression or assert that `alpha`
+takes either value. The interval in item 1 contains both.
 
 Every quantity certified here is dimensionless. No mass, and no value of
-`hbar`, `c` or `G`, enters this module. A gravitational coupling in units
-follows from `GravityRegistrationConjecture.gravityCoupling_of_holds`
-only after the conjecture is assumed and those magnitudes are supplied.
+`hbar`, `c` or `G`, enters this module. The theorems bound the conjectured
+function at stated inputs; they do not establish a physical coupling.
 
 ## Method
 
@@ -67,14 +60,12 @@ The order argument is proved once, for arbitrary bounds. Each enclosure
 then reduces to inequalities between explicit rationals, which `norm_num`
 checks. Nothing is delegated to compiled evaluation.
 
-## Link to the alpha certificate
+## Scope
 
-`PhysicalAlphaCertifiedValue.InverseIntervalCertificate` is the interface
-through which a certified Kosmoplex value of `1 / alpha` will enter the
-formal layer. No such certificate exists yet. The last section proves
-that any certificate whose rational endpoints lie inside the interval of
-item 1, or of item 3, carries the corresponding enclosure to the
-conjectured coupling at that `alpha`.
+The decimal inputs are exact rationals. The enclosure theorems require
+only those explicit inputs and the mathematical definition of the
+conjectured function. They make no claim that a canonical projection
+state or a physical alpha value has been derived.
 -/
 
 namespace GravityRegistrationCertificate
@@ -292,19 +283,6 @@ theorem conjecturedPairCoupling_enclosure_of_alpha {α : ℝ}
   have h := conjecturedPairCoupling_enclosure h₁ h₂
   rwa [inv_inv] at h
 
-/-- If the conjecture holds for a mass scale at an `alpha` in the
-interval, the pair coupling of that mass scale lies in the enclosure. -/
-theorem pairCoupling_enclosure_of_holds
-    (planck : PhysicalPlanckScale.Normalization)
-    (n : PhysicalMassRegistration.Normalization) {α : ℝ}
-    (h₁ : 137.035999 ≤ α⁻¹) (h₂ : α⁻¹ ≤ 137.036)
-    (h : Holds planck n α) :
-    5.90617529e-39 < PhysicalMassRegistration.pairCoupling planck n ∧
-      PhysicalMassRegistration.pairCoupling planck n <
-        5.90617530e-39 := by
-  rw [pairCoupling_of_holds planck n α h]
-  exact conjecturedPairCoupling_enclosure_of_alpha h₁ h₂
-
 /-
 ## Item 2. The reference value 1 / alpha = 137.035999177
 -/
@@ -380,37 +358,8 @@ theorem alpha_term_codata2022 :
   · norm_num
   · norm_num
 
-/-- If the conjecture holds for a mass scale at this value, the pair
-coupling of that mass scale lies in the enclosure. -/
-theorem pairCoupling_enclosure_of_holds_codata2022
-    (planck : PhysicalPlanckScale.Normalization)
-    (n : PhysicalMassRegistration.Normalization)
-    (h : Holds planck n (137.035999177 : ℝ)⁻¹) :
-    5.906175292195e-39 <
-        PhysicalMassRegistration.pairCoupling planck n ∧
-      PhysicalMassRegistration.pairCoupling planck n <
-        5.906175292196e-39 := by
-  rw [pairCoupling_of_holds planck n _ h]
-  exact conjecturedPairCoupling_enclosure_codata2022
-
-/-- If the conjecture holds for a mass scale at this value, the
-registration of that mass scale lies in the enclosure. -/
-theorem registration_enclosure_of_holds_codata2022
-    (planck : PhysicalPlanckScale.Normalization)
-    (n : PhysicalMassRegistration.Normalization)
-    (h : Holds planck n (137.035999177 : ℝ)⁻¹) :
-    7.685164469e-20 <
-        PhysicalMassRegistration.registration planck n ∧
-      PhysicalMassRegistration.registration planck n <
-        7.685164470e-20 := by
-  have h' :
-      PhysicalMassRegistration.registration planck n =
-        conjecturedRegistration (137.035999177 : ℝ)⁻¹ := h
-  rw [h']
-  exact conjecturedRegistration_enclosure_codata2022
-
 /-
-## Item 3. The interval reported for the corrected Kosmoplex expression
+## Item 3. A separate supplied rational interval
 -/
 
 theorem le_exp_small_kosmoplex :
@@ -447,96 +396,6 @@ theorem conjecturedPairCoupling_enclosure_kosmoplex {x : ℝ}
     (by norm_num) le_exp_small_kosmoplex exp_small_le_kosmoplex
     (by norm_num) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
-/-
-## Link to the alpha certificate
--/
-
-/-- Rational endpoints of an alpha certificate that lie inside an
-interval place the certified inverse inside that interval. -/
-theorem alphaInverseValue_bounds_of_certificate
-    {context : PhysicalCanonicalStateCount.Context}
-    {criterion : PhysicalCanonicalStateCount.Criterion}
-    {canonicalCertification :
-      PhysicalCanonicalStateCount.Certification context criterion}
-    (certificate :
-      PhysicalAlphaCertifiedValue.InverseIntervalCertificate
-        canonicalCertification)
-    {xL xU : ℝ} (h₁ : xL ≤ (certificate.lower : ℝ))
-    (h₂ : (certificate.upper : ℝ) ≤ xU) :
-    xL ≤
-        PhysicalAlphaCertifiedValue.alphaInverseValue
-          canonicalCertification ∧
-      PhysicalAlphaCertifiedValue.alphaInverseValue
-          canonicalCertification ≤ xU :=
-  ⟨le_trans h₁ (le_of_lt certificate.lower_lt_value),
-    le_trans (le_of_lt certificate.value_lt_upper) h₂⟩
-
-/-- A certificate with endpoints inside the interval of item 1 carries
-that enclosure to the conjectured coupling at the certified alpha. -/
-theorem conjecturedPairCoupling_enclosure_of_certificate
-    {context : PhysicalCanonicalStateCount.Context}
-    {criterion : PhysicalCanonicalStateCount.Criterion}
-    {canonicalCertification :
-      PhysicalCanonicalStateCount.Certification context criterion}
-    (certificate :
-      PhysicalAlphaCertifiedValue.InverseIntervalCertificate
-        canonicalCertification)
-    (h₁ : (137.035999 : ℝ) ≤ (certificate.lower : ℝ))
-    (h₂ : (certificate.upper : ℝ) ≤ 137.036) :
-    5.90617529e-39 <
-        conjecturedPairCoupling
-          (PhysicalAlphaCertifiedValue.alphaValue
-            canonicalCertification) ∧
-      conjecturedPairCoupling
-          (PhysicalAlphaCertifiedValue.alphaValue
-            canonicalCertification) <
-        5.90617530e-39 := by
-  obtain ⟨b₁, b₂⟩ :=
-    alphaInverseValue_bounds_of_certificate certificate h₁ h₂
-  change
-    5.90617529e-39 <
-        conjecturedPairCoupling
-          (PhysicalAlphaCertifiedValue.alphaInverseValue
-            canonicalCertification)⁻¹ ∧
-      conjecturedPairCoupling
-          (PhysicalAlphaCertifiedValue.alphaInverseValue
-            canonicalCertification)⁻¹ <
-        5.90617530e-39
-  exact conjecturedPairCoupling_enclosure b₁ b₂
-
-/-- A certificate with endpoints inside the interval of item 3 carries
-that enclosure to the conjectured coupling at the certified alpha. -/
-theorem conjecturedPairCoupling_enclosure_of_certificate_kosmoplex
-    {context : PhysicalCanonicalStateCount.Context}
-    {criterion : PhysicalCanonicalStateCount.Criterion}
-    {canonicalCertification :
-      PhysicalCanonicalStateCount.Certification context criterion}
-    (certificate :
-      PhysicalAlphaCertifiedValue.InverseIntervalCertificate
-        canonicalCertification)
-    (h₁ : (137.035999101495 : ℝ) ≤ (certificate.lower : ℝ))
-    (h₂ : (certificate.upper : ℝ) ≤ 137.035999101498) :
-    5.9061752918035e-39 <
-        conjecturedPairCoupling
-          (PhysicalAlphaCertifiedValue.alphaValue
-            canonicalCertification) ∧
-      conjecturedPairCoupling
-          (PhysicalAlphaCertifiedValue.alphaValue
-            canonicalCertification) <
-        5.9061752918036e-39 := by
-  obtain ⟨b₁, b₂⟩ :=
-    alphaInverseValue_bounds_of_certificate certificate h₁ h₂
-  change
-    5.9061752918035e-39 <
-        conjecturedPairCoupling
-          (PhysicalAlphaCertifiedValue.alphaInverseValue
-            canonicalCertification)⁻¹ ∧
-      conjecturedPairCoupling
-          (PhysicalAlphaCertifiedValue.alphaInverseValue
-            canonicalCertification)⁻¹ <
-        5.9061752918036e-39
-  exact conjecturedPairCoupling_enclosure_kosmoplex b₁ b₂
-
 end GravityRegistrationCertificate
 
 #check GravityRegistrationCertificate.enclosure_of_inverse_box
@@ -545,4 +404,3 @@ end GravityRegistrationCertificate
 #check GravityRegistrationCertificate.conjecturedRegistration_enclosure_codata2022
 #check GravityRegistrationCertificate.exponent_window_codata2022
 #check GravityRegistrationCertificate.conjecturedPairCoupling_enclosure_kosmoplex
-#check GravityRegistrationCertificate.conjecturedPairCoupling_enclosure_of_certificate

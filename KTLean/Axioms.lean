@@ -1,105 +1,54 @@
 import KTLean.Flux
 
 /-!
-Axioms of Kosmoplex Theory
+# Flux Closure and Transition-Realization Interfaces
+
+## Scope
+
+`TriadicClosure` is a predicate on operations on the explicitly defined
+three-element `Flux` type. The finite case proof checks this predicate for
+`triadicCompletion`.
+
+The remaining definitions concern a supplied state type, transition relation,
+and admissibility predicate. `Realizes` says that a relation is the graph of
+a supplied function. `Axiom7` asks for such a function for every admissible
+relation; `ConstructiveAxiom7` supplies the realization as data; and
+`ComputableAxiom7` additionally supplies decidability of each relation instance.
+
+The theorems prove that a realization is total and functional and that the
+stronger supplied interfaces imply the weaker ones. The numbered names are
+retained interface names; the module's content is these definitions and
+conditional implications.
 -/
 
 
-/-
-===============================================================================
 
-KTLean
 
-Module:
-    Axioms
 
-Purpose:
-    Formal specification of the canonical axioms of Kosmoplex Theory
-    and foundational verification that concrete constructions satisfy them.
 
-Correspondence:
-    Principia Kosmoplex
-    APS Alpha Poster (Denver 2026)
-    Section: The Seven Axioms
 
-Primitive constructions belong in foundational modules.
-Consequences derived from these specifications belong in later modules.
 
-===============================================================================
--/
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 /-
-Axiom 1
-Zero / Identity
+## Concrete Flux closure predicate
 
-There exists a distinguished identity element.
--/
-
-/-
-Axiom 2
-Succession
-
-Every admissible state admits a successor.
--/
-
-/-
-Axiom 3
-Injectivity
-
-Distinct successors arise from distinct states.
--/
-
-/-
-Axiom 4
-Initiality
-
-The identity is not the successor of another state.
--/
-
-/-
-Axiom 5
-Induction
-
-Induction over admissible states.
--/
-
-/-
-Axiom 6
-Triadic Closure
-
-Every stable relation closes on exactly three elements.
--/
-
-/-
-Axiom 7
-Total Function / Computability
-
-Every admissible operation is total and decidable.
--/
-
-
-/-
-Peano Axioms (1–5)
-
-Satisfied by Lean's natural numbers, Nat.
-
-KT adopts Lean's implementation.
-
-The remaining axioms are unique to KT.
--/
-
-
-/-
-Axiom 6
-
-Triadic Closure
-
-Diagonal inputs remain unchanged.
-
-For two distinct flux states, the output is neither input.
-Because Flux has exactly three states, the output is therefore
-the unique third state.
+The predicate requires diagonal inputs to remain unchanged. For distinct
+inputs it requires the output to differ from both. On the supplied
+three-element Flux type, this characterizes the remaining element.
 -/
 
 def TriadicClosure (f : Flux → Flux → Flux) : Prop :=
@@ -121,21 +70,11 @@ theorem completion_satisfies_axiom6 :
 
 
 /-
-Axiom 7 — Hilbertian Total Function
+## Transition relations and supplied realizations
 
-Every admissible operation of the Kosmoplex substrate is total.
-
-No physically admissible state transition is undefined.
-
-This axiom is inspired by the mathematical notion of a total
-function and extends that concept into the ontological domain:
-a lawful universe admits no undefined operations.
-
-Within Kosmoplex Theory, this axiom is intended as a formal
-response to Hilbert's Sixth Problem while remaining consistent
-with Gödel's incompleteness theorems, which concern the limits
-of proof within sufficiently expressive formal systems rather
-than the totality of physically admissible state transitions.
+A relation specifies permitted successor pairs. The definitions below state
+when such a relation is the graph of a total function and describe interfaces
+that provide these functions for a supplied admissibility predicate.
 -/
 
 
@@ -176,13 +115,8 @@ def Realizes {State : Type u}
 
 
 /--
-Axiom 7 — Hilbertian Total Function
-
-Every admissible transition law is realizable as a
-total function on the state space.
-
-The function supplies exactly one successor for every
-admissible state.
+A condition on a supplied admissibility predicate: every relation satisfying
+that predicate is the graph of some total state-transition function.
 -/
 def Axiom7 {State : Type u}
     (Admissible : TransitionLaw State → Prop) : Prop :=
@@ -230,11 +164,9 @@ structure Realization {State : Type u}
 
 
 /--
-The constructive form of Axiom 7.
-
-For every admissible transition law, the universe supplies
-the actual total function that realizes it, not merely a
-proposition asserting that such a function exists.
+A data interface for a supplied admissibility predicate. An input of this
+type provides a realization, including its state-transition function and
+correctness proof, for every relation satisfying the predicate.
 -/
 def ConstructiveAxiom7 {State : Type u}
     (Admissible : TransitionLaw State → Prop) :=
@@ -262,10 +194,9 @@ theorem constructiveAxiom7_implies_axiom7
 #check constructiveAxiom7_implies_axiom7
 
 /--
-A decidable realization carries the total transition
-function, proof that it realizes the law, and a decision
-procedure for testing whether any proposed transition
-is lawful.
+A realization together with a `Decidable (law s t)` value for each pair of
+states. Both the realizing function and this decidability data are fields
+of the supplied structure.
 -/
 structure DecidableRealization {State : Type u}
     (law : TransitionLaw State) extends Realization law where
@@ -273,13 +204,10 @@ structure DecidableRealization {State : Type u}
 
 
 /--
-The full operational form of Axiom 7.
-
-Every admissible transition law supplies:
-
-1. a total state-transition function,
-2. proof that the function exactly realizes the law,
-3. a decision procedure for every proposed transition.
+A realization interface augmented with decidability. For each relation
+satisfying the supplied admissibility predicate, an input of this type
+provides a function, its realization proof, and a `Decidable` value for
+every proposed transition.
 -/
 def ComputableAxiom7 {State : Type u}
     (Admissible : TransitionLaw State → Prop) : Type u :=
@@ -289,8 +217,8 @@ def ComputableAxiom7 {State : Type u}
 
 
 /--
-A computable realization supplies a constructive
-realization by forgetting only the decision procedure.
+A supplied family of decidable realizations gives a family of realizations
+by projecting away the decidability field.
 -/
 def computableAxiom7_to_constructiveAxiom7
     {State : Type u}

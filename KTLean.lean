@@ -1,3 +1,4 @@
--- This module serves as the root of the `KTLean` library.
--- Import modules here that should be built as part of the library.
+-- The package root stays minimal; import individual components as needed.
+-- `globs = ["KTLean.*"]` in lakefile.toml makes `lake build` compile this root
+-- and every retained source file, including modules not imported here.
 import KTLean.Basic

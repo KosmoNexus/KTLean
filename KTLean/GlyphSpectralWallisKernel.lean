@@ -1,40 +1,31 @@
-import KTLean.GlyphSpectralFundamentalIntegers
 import Mathlib.Tactic
 
 /-!
-# The Triadic Wallis Kernel
+# Rational Wallis Factors and Finite Products
 
-## Formal status
+## Scope
 
-**Level 2 — Exact discrete rational kernel for the π glyph.**
+The three readouts are defined to be the consecutive integers
 
-The KT Wallis construction reads a central triad:
+    2n + 1, 2n + 2, 2n + 3.
 
-    lower, center, upper
+This module proves the algebraic identity
 
-and forms the closure invariant
+    (2n + 2)² / ((2n + 1)(2n + 3))
+      = 4(n + 1)² / (4(n + 1)² - 1)
 
-    center² / (lower * upper).
+over the rationals. It defines the finite products of these Wallis
+factors and proves their recurrence and positivity. The readouts and
+product recurrence are chosen definitions.
 
-At stage `n`, using the positive odd-even-odd triple
-
-    2n + 1, 2n + 2, 2n + 3,
-
-the observable is exactly
-
-    4(n+1)² / (4(n+1)² - 1),
-
-the corresponding Wallis factor.
-
-This module proves the rational factor identity and the deterministic
-multiplicative accumulation law. It does not yet prove the real-analysis
-limit of the infinite product to `π / 2`.
+`GlyphSpectralWallisLimit` identifies the real casts of these finite
+products with Mathlib's Wallis products and derives their limit.
 -/
 
 namespace GlyphSpectralWallisKernel
 
 /--
-The lower member of the stage-`n` readout triad.
+The lower member of the stage-`n` consecutive triple.
 -/
 def lowerReadout
     (n : Nat) :
@@ -42,7 +33,7 @@ def lowerReadout
   2 * n + 1
 
 /--
-The central member of the stage-`n` readout triad.
+The central member of the stage-`n` consecutive triple.
 -/
 def centralReadout
     (n : Nat) :
@@ -50,7 +41,7 @@ def centralReadout
   2 * n + 2
 
 /--
-The upper member of the stage-`n` readout triad.
+The upper member of the stage-`n` consecutive triple.
 -/
 def upperReadout
     (n : Nat) :
@@ -76,7 +67,7 @@ theorem readout_triad_consecutive
     ]
 
 /--
-The rational closure observable formed from the central triad.
+The rational observable formed from the consecutive triple.
 -/
 def wallisObservable
     (n : Nat) :
@@ -148,7 +139,7 @@ theorem wallisFactor_denominator_ne_zero
   ]
 
 /--
-The triadic readout observable is exactly the Wallis factor.
+The observable of the consecutive triple is exactly the Wallis factor.
 -/
 theorem wallisObservable_eq_factor
     (n : Nat) :
@@ -231,8 +222,8 @@ theorem wallisProduct_zero :
   rfl
 
 /--
-Each stage is uniquely determined by the previous product and the next
-triadic Wallis factor.
+Each successor product multiplies the previous product by the next
+Wallis factor.
 -/
 @[simp]
 theorem wallisProduct_succ
@@ -266,59 +257,6 @@ theorem wallisProduct_positive
           ih
           (wallisFactor_positive n)
 
-/--
-The canonical π pair occupies glyphs 11 and 12.
--/
-theorem circle_pair_registered :
-    GlyphSpectrum.values[10]? =
-        some
-          (.inverse .circleConstant)
-      ∧
-    GlyphSpectrum.values[11]? =
-        some
-          .circleConstant := by
-
-  native_decide
-
-/--
-Capstone theorem.
-
-Every stage is generated from one consecutive odd-even-odd triad,
-whose central-square closure invariant is exactly the corresponding
-Wallis factor. These factors accumulate deterministically and remain
-positive.
--/
-theorem triadic_readout_forces_wallis_stream :
-    (∀ n : Nat,
-      wallisObservable n =
-        wallisFactor n)
-      ∧
-    (∀ n : Nat,
-      wallisProduct (n + 1) =
-        wallisProduct n *
-          wallisFactor n)
-      ∧
-    (∀ n : Nat,
-      0 <
-        wallisProduct n)
-      ∧
-    GlyphSpectrum.values[10]? =
-        some
-          (.inverse .circleConstant)
-      ∧
-    GlyphSpectrum.values[11]? =
-        some
-          .circleConstant := by
-
-  exact
-    ⟨
-      wallisObservable_eq_factor,
-      wallisProduct_succ,
-      wallisProduct_positive,
-      circle_pair_registered.1,
-      circle_pair_registered.2
-    ⟩
-
 end GlyphSpectralWallisKernel
 
 #check GlyphSpectralWallisKernel.lowerReadout
@@ -331,5 +269,3 @@ end GlyphSpectralWallisKernel
 #check GlyphSpectralWallisKernel.wallisFactor_positive
 #check GlyphSpectralWallisKernel.wallisProduct
 #check GlyphSpectralWallisKernel.wallisProduct_positive
-#check GlyphSpectralWallisKernel.circle_pair_registered
-#check GlyphSpectralWallisKernel.triadic_readout_forces_wallis_stream

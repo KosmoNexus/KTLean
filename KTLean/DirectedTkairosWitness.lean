@@ -1,26 +1,18 @@
 import KTLean.DirectedTkairos
 
 /-!
-# A Concrete Moving Directed-Tkairos Witness
+# A Moving Packet Pair and Four Tagged Views
 
-`DirectedTkairos` proved that temporal direction is
-recoverable from event orientation whenever a routed token
-moves.
+## Scope
 
-This module constructs one explicit moving token and proves
-that all four temporal-information views are realized
-distinctly at that witness.
+This module specifies a token whose two visible packets and two addresses
+are distinct. The chosen transition swaps both pairs, so the token moves.
+The forward and reverse ordered events are therefore different.
 
-The four views are:
-
-    forward  × visible
-    forward  × escrow
-    recovered × visible
-    recovered × escrow
-
-The current involutive state map still uses the same
-operation for step and recovery. Their distinction is
-carried by the orientation of the directed event.
+A realized view retains the ordered event and an explicit information-phase
+tag. The four views are distinct because the event distinguishes the two
+direction labels and the tag distinguishes the two phase labels. The count
+of four is the cardinality of these specified binary choices.
 -/
 
 namespace DirectedTkairosWitness
@@ -35,7 +27,7 @@ A concrete visible packet in the first Cayley-Dickson
 block carrying Fano point zero.
 -/
 def leftVisible :
-    TkairosLocality.VisiblePacket :=
+    PacketExample.VisiblePacket :=
 
   (
     CayleyDicksonQuaternion.Block.first,
@@ -48,7 +40,7 @@ A distinct concrete visible packet in the second
 Cayley-Dickson block carrying Fano point one.
 -/
 def rightVisible :
-    TkairosLocality.VisiblePacket :=
+    PacketExample.VisiblePacket :=
 
   (
     CayleyDicksonQuaternion.Block.second,
@@ -74,7 +66,7 @@ theorem leftVisible_ne_rightVisible :
 The first concrete Pascal route address.
 -/
 def leftAddress :
-    BraidedQuaternion.PascalAddress where
+    PacketExample.Address where
 
   row := 0
   column := 0
@@ -84,7 +76,7 @@ def leftAddress :
 The second concrete Pascal route address.
 -/
 def rightAddress :
-    BraidedQuaternion.PascalAddress where
+    PacketExample.Address where
 
   row := 1
   column := 0
@@ -109,7 +101,7 @@ A concrete routed token with distinct visible packets and
 distinct escrow addresses.
 -/
 def movingToken :
-    RoutedTokenization.Token :=
+    PacketExample.Token :=
 
   (
     (
@@ -130,7 +122,7 @@ escrow addresses.
 -/
 theorem tokenStep_movingToken :
 
-    RoutedTokenization.tokenStep movingToken =
+    PacketExample.tokenStep movingToken =
 
       (
         (
@@ -178,7 +170,7 @@ The routed witness contains at least one moving token.
 -/
 theorem moving_token_exists :
 
-    ∃ token : RoutedTokenization.Token,
+    ∃ token : PacketExample.Token,
 
       DirectedTkairos.IsMoving token := by
 
@@ -250,7 +242,7 @@ abbrev RealizedView :=
 Realize one abstract four-state view at a token.
 -/
 def realizeView
-    (token : RoutedTokenization.Token)
+    (token : PacketExample.Token)
     (view : DirectedTkairos.View) :
     RealizedView :=
 
@@ -293,7 +285,7 @@ At any moving token, realization of the four semantic
 views is injective.
 -/
 theorem realizeView_injective_at_moving
-    (token : RoutedTokenization.Token)
+    (token : PacketExample.Token)
     (hmoving :
       DirectedTkairos.IsMoving token) :
 
@@ -555,7 +547,7 @@ The four-state semantic fiber is concretely realized:
 -/
 theorem fourfold_semantic_realization :
 
-    ∃ token : RoutedTokenization.Token,
+    ∃ token : PacketExample.Token,
 
       DirectedTkairos.IsMoving token
         ∧

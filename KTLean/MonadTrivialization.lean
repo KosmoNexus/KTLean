@@ -1,20 +1,14 @@
 import KTLean.MonadOrbit
 
 /-!
-# Monad trivializations
+# Coordinates and transport under a supplied group action
 
-A trivialization is a reversible coordinate description of the complete
-monad space.
+A trivialization is a reversible coordinate description of the monad
+space. The supplied `MonadAction.FrameAction` transports that description.
 
-Choosing a trivialization is permitted for calculation. Physical scalar
-content may not depend on which lawfully frame-related trivialization was
-chosen.
-
-This module distinguishes:
-
-1. a coordinate choice;
-2. transport of that coordinate choice by a lawful substrate frame;
-3. invariant physical content, which is unchanged by such transport.
+An observable assumed invariant under the supplied action has the same
+value in the transported coordinates. The analogous result holds for
+invariant predicates.
 -/
 
 namespace KTLean
@@ -31,9 +25,7 @@ variable
   (A : MonadAction.FrameAction Frame)
 
 /--
-A reversible coordinate presentation of the complete monad space.
-
-No claim is made that the coordinate type itself is physical.
+A reversible coordinate presentation of the monad space.
 -/
 structure Trivialization
     (Coordinates : Type v) where
@@ -86,7 +78,7 @@ def equiv :
     T.to_from
 
 /--
-Transport a trivialization by a lawful substrate-frame transformation.
+Transport a trivialization by a transformation in the supplied action.
 
 Coordinates in the transported frame are obtained by first carrying the
 monad back to the original frame.
@@ -253,7 +245,7 @@ def coordinateObservable
 
 /--
 An invariant observable has the same value when expressed in any
-lawfully transported trivialization, provided the coordinate labels are
+trivialization transported by the supplied action, provided the coordinate labels are
 kept fixed.
 -/
 theorem invariant_coordinateObservable_transport
@@ -283,15 +275,15 @@ theorem invariant_coordinateObservable_transport
       (T.fromCoordinates coordinates)
 
 /--
-A physically admissible scalar observable is independent of every
-lawfully frame-related trivialization.
+An observable invariant under the supplied action is unchanged when
+that action transports the trivialization.
 -/
-theorem physicallyAdmissible_independent_of_transport
+theorem invariantObservable_independent_of_transport
     {Value : Type v}
     (observable :
       KTMonad.Monad → Value)
     (hadmissible :
-      MonadInvariant.PhysicallyAdmissible
+      MonadInvariant.FrameInvariant
         A
         observable)
     (frame : Frame)
@@ -326,7 +318,7 @@ def coordinatePredicate
       (T.fromCoordinates coordinates)
 
 /--
-An invariant predicate has the same truth value in every lawfully
+An invariant predicate has the same truth value in every
 transported trivialization.
 -/
 theorem invariant_coordinatePredicate_transport

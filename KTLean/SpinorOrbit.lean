@@ -1,34 +1,22 @@
 import KTLean.Monad
 
 /-!
-# Spinor Orbits and Double-Cover Closure
+# Iteration Commuting with a Supplied Involution
 
-This module begins the prime-generating layer of KT.
+## Scope
 
-The earlier development used factors of size two, three,
-and seven in finite normal forms. Here we begin to derive
-such factors from recurrence structure instead of merely
-counting coordinate types.
+`System` supplies a state type, transition function, base state, and an
+involution called `deck`. It also supplies proofs that the base differs from
+its deck image and that the transition commutes with this involution.
 
-A spinor orbit contains:
+`HalfClosure` supplies a positive time `n` and a proof that the orbit reaches
+`deck base` at that time. From these hypotheses, the module proves that the
+orbit does not return at `n` and does return at `n + n`.
 
-1. a state space;
-2. a lawful step;
-3. a base state;
-4. an involutive deck transformation;
-5. a proof that the base state differs from its deck
-   partner;
-6. compatibility of the step with the deck action.
-
-A half-closure reaches the deck partner after `n` steps.
-
-The central result proves that two such traversals return
-to the original state:
-
-    base --n--> deck base --n--> base.
-
-Thus the binary factor arises from the double-cover
-geometry itself.
+`fullPeriod` names this defined doubled return time. Minimality is a separate
+predicate, `PrimitiveReturn`; the doubled-return theorem does not establish
+it. The results are conditional facts about the supplied function and
+involution.
 -/
 
 universe u
@@ -124,11 +112,10 @@ theorem advance_add
 -/
 
 /--
-A spinor system with an involutive deck transformation.
+Data for a transition commuting with a supplied involution.
 
-The deck transformation represents the distinction between
-a spinor state and its partner under one projected
-rotation.
+The involution law, distinction of the base from its image, and commutation
+law are explicit proof fields of this structure.
 -/
 structure System where
 
@@ -161,7 +148,7 @@ namespace System
 
 
 /--
-The state reached after `n` spinor steps from the base.
+The state reached after `n` iterations of the supplied transition from the base.
 -/
 def stateAt
     (S : System) :
@@ -256,8 +243,8 @@ theorem advance_deck_commute
 -/
 
 /--
-A spinorial half-closure reaches the deck partner after a
-positive number of steps.
+A supplied positive iteration count and proof that the orbit reaches the
+deck image of the base at that count.
 -/
 structure HalfClosure
     (S : System) where
@@ -308,9 +295,8 @@ theorem not_returns_at_half
 
 
 /--
-Two half-period traversals return to the original state.
-
-This is the formal double-cover closure theorem.
+Two traversals of the supplied half-period return to the base, using the
+assumed commutation and involution laws.
 -/
 theorem returns_at_double
     {S : System}
@@ -346,8 +332,8 @@ theorem returns_at_double
 
 
 /--
-The full spinorial return time associated with a
-half-closure.
+The defined doubled return time associated with a supplied half-closure.
+Minimality is a separate property.
 -/
 def fullPeriod
     {S : System}
@@ -359,7 +345,7 @@ def fullPeriod
 
 
 /--
-The full period is twice the half-period.
+The defined doubled return time equals twice the supplied half-period.
 -/
 theorem fullPeriod_eq_two_mul
     {S : System}
@@ -375,7 +361,7 @@ theorem fullPeriod_eq_two_mul
 
 
 /--
-The full spinorial period is positive.
+The defined doubled return time is positive.
 -/
 theorem fullPeriod_positive
     {S : System}
@@ -394,7 +380,7 @@ theorem fullPeriod_positive
 
 
 /--
-Every half-closure supplies a lawful positive full return.
+The supplied half-closure hypotheses imply a return at the defined doubled time.
 -/
 theorem fullPeriod_returns
     {S : System}
@@ -438,7 +424,7 @@ def PrimitiveReturn
 
 
 /--
-A primitive return is necessarily positive.
+A primitive-return witness includes positivity of its return time.
 -/
 theorem PrimitiveReturn.positive
     {S : System}
@@ -453,7 +439,7 @@ theorem PrimitiveReturn.positive
 
 
 /--
-A primitive return is a genuine return.
+A primitive-return witness includes the return equality.
 -/
 theorem PrimitiveReturn.returns
     {S : System}
@@ -490,15 +476,13 @@ theorem PrimitiveReturn.no_earlier_return
 
 
 /-
-## Spinorial conclusion
+## Collected conditional return properties
 -/
 
 /--
-A spinor half-closure exhibits a strict distinction between
-half-return and full return:
-
-- the half-period reaches the deck partner but not the base;
-- the doubled period returns to the base.
+Under the supplied system and half-closure hypotheses, the orbit reaches
+the deck image but not the base at the supplied half-period, and returns
+to the base at the defined doubled time.
 -/
 theorem double_cover_separation
     {S : System}

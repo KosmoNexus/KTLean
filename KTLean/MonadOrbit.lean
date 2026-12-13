@@ -2,14 +2,14 @@ import KTLean.MonadInvariant
 import Mathlib.Logic.Relation
 
 /-!
-# Monad orbits
+# Orbits of a supplied group action
 
-A lawful substrate-frame action partitions the complete monad space into
-orbits.
+An arbitrary supplied `MonadAction.FrameAction` partitions the monad
+space into orbits. Two monads are orbit-equivalent when an element of
+that supplied action carries one to the other.
 
-Two monads are orbit-equivalent when one is obtained from the other by a
-lawful frame transformation. Scalar physical observables must be constant
-on these orbits.
+The module constructs the quotient and proves that an invariant
+observable factors through it. Invariance is an explicit hypothesis.
 -/
 
 namespace KTLean
@@ -30,8 +30,8 @@ variable
 -/
 
 /--
-Two monads are orbit-equivalent when a lawful substrate-frame
-transformation carries the first monad to the second.
+Two monads are orbit-equivalent when a transformation in the supplied
+action carries the first monad to the second.
 -/
 def OrbitEquivalent
     (left right : KTMonad.Monad) :
@@ -146,7 +146,7 @@ def orbitSetoid :
 -/
 
 /--
-The quotient of complete monads by lawful substrate-frame transport.
+The quotient of monads by the supplied group action.
 -/
 abbrev OrbitSpace :=
   Quotient (orbitSetoid A)
@@ -222,7 +222,7 @@ theorem orbitEquivalent_of_classOf_eq
       h
 /--
 Two monads have the same orbit class exactly when they are related by
-lawful frame transport.
+the supplied group action.
 -/
 theorem classOf_eq_iff
     {left right : KTMonad.Monad} :
@@ -361,15 +361,15 @@ theorem descend_classOf
   simp [descend, classOf]
 
 /--
-Every physically admissible scalar monad observable factors through the
-orbit quotient.
+Every observable invariant under the supplied action factors through
+the orbit quotient.
 -/
-theorem physicallyAdmissible_factors_through_orbit
+theorem invariantObservable_factors_through_orbit
     {Value : Type v}
     (observable :
       KTMonad.Monad → Value)
     (hadmissible :
-      MonadInvariant.PhysicallyAdmissible
+      MonadInvariant.FrameInvariant
         A
         observable) :
 

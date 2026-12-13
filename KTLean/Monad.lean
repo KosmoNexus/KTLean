@@ -1,36 +1,31 @@
 import KTLean.DirectedTkairosWitness
 
 /-!
-# KT Monads
+# A Defined Glyph–View Product
 
-The preceding development established:
+## Scope
 
-1. exactly 42 lawful KT glyphs;
-2. a four-state fiber over every glyph;
-3. a concrete moving routed token at which all four
-   temporal-information views are distinctly realized.
+`KTMonad.Monad` is an abbreviation for the existing `GlyphState.State`:
+one defined glyph, one direction label, and one information-phase label.
+This module gives its equivalence with `KTGlyph.Glyph × DirectedTkairos.View`
+and proves its cardinality from the cardinalities of those chosen factors:
 
-A monad is therefore defined here as one glyph together
-with one realized fourfold semantic state.
+    42 × 4 = 168.
 
-No new cardinality is introduced:
-
-    Monad ≃ Glyph × DirectedTkairos.View
-
-and therefore:
-
-    |Monad| = 42 × 4 = 168.
+The concrete realization uses the packet-swap example. For a fixed glyph,
+the four views have distinct ordered-event and phase-tag representations.
+These statements describe the defined product and its representation.
 -/
 
 namespace KTMonad
 
 
 /--
-A KT monad is the already-derived glyph state.
+A KT monad is the defined glyph state.
 
 Its components are:
 
-- one lawful KT glyph;
+- one defined KT glyph;
 - one temporal orientation;
 - one information phase.
 -/
@@ -492,7 +487,7 @@ concretely realized by the routed Tkairos witness.
 -/
 theorem monad_fourfold_realized :
 
-    ∃ token : RoutedTokenization.Token,
+    ∃ token : PacketExample.Token,
 
       DirectedTkairos.IsMoving token
         ∧

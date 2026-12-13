@@ -1,34 +1,20 @@
 import KTLean.GlyphState
-import KTLean.RoutedTokenization
+import KTLean.PacketExample
 
 /-!
-# Dynamics of the Four-State Glyph Fiber
+# Two Labels and Two Readouts of the Packet Example
 
-`GlyphState` constructed a four-element candidate fiber:
+## Scope
 
-    temporal direction × information phase.
+`GlyphState.Fiber` is the defined product of a two-valued direction label
+and a two-valued information-phase label. This module applies those labels
+to the chosen `PacketExample` swap.
 
-This module tests whether those coordinates are dynamically
-realized by the current routed Tkairos witness.
-
-The result is precise:
-
-1. visible and escrow phases correspond to two genuinely
-   distinct projections of a routed token;
-
-2. forward and recovered are two semantic interfaces to
-   reversible evolution;
-
-3. in the current routed exchange, forward and recovery
-   maps coincide because the transition is involutive.
-
-Therefore the four-state fiber is structurally valid, but
-the present routed witness does not yet prove four
-independent dynamical orbits.
-
-This is a useful rigidity result rather than a failure:
-additional dynamics are required before the four-state
-fiber can be canonically named a monad.
+The forward and recovery maps coincide because the packet transition is
+packaged as an involution. Visible and address readouts are distinct as
+values of a sum type because the two phases select different constructors.
+The transformations of the labels are commuting involutions. These are
+properties of the specified product, readouts, and swap.
 -/
 
 namespace GlyphStateDynamics
@@ -50,19 +36,19 @@ def temporalAction
     (direction :
       GlyphState.TemporalDirection)
     (token :
-      RoutedTokenization.Token) :
-    RoutedTokenization.Token :=
+      PacketExample.Token) :
+    PacketExample.Token :=
 
   match direction with
 
   | GlyphState.TemporalDirection.forward =>
 
-      RoutedTokenization.reversibleToken.step
+      PacketExample.reversibleToken.step
         token
 
   | GlyphState.TemporalDirection.recovered =>
 
-      RoutedTokenization.reversibleToken.recover
+      PacketExample.reversibleToken.recover
         token
 
 
@@ -72,13 +58,13 @@ Forward temporal action is the token step.
 @[simp]
 theorem temporalAction_forward
     (token :
-      RoutedTokenization.Token) :
+      PacketExample.Token) :
 
     temporalAction
         GlyphState.TemporalDirection.forward
         token =
 
-      RoutedTokenization.tokenStep
+      PacketExample.tokenStep
         token := by
 
   rfl
@@ -91,13 +77,13 @@ current involutive routed witness.
 @[simp]
 theorem temporalAction_recovered
     (token :
-      RoutedTokenization.Token) :
+      PacketExample.Token) :
 
     temporalAction
         GlyphState.TemporalDirection.recovered
         token =
 
-      RoutedTokenization.tokenStep
+      PacketExample.tokenStep
         token := by
 
   rfl
@@ -139,7 +125,7 @@ theorem temporalAction_involutive
   cases direction <;>
 
     exact
-      RoutedTokenization.tokenStep_involutive
+      PacketExample.tokenStep_involutive
         token
 
 
@@ -151,7 +137,7 @@ theorem temporalAction_twice
     (direction :
       GlyphState.TemporalDirection)
     (token :
-      RoutedTokenization.Token) :
+      PacketExample.Token) :
 
     temporalAction direction
         (
@@ -181,8 +167,8 @@ The two branches have different semantic types:
 abbrev PhaseData :=
 
   Sum
-    MemoryEscrowRouted.VisibleState
-    MemoryEscrowRouted.EscrowRecord
+    PacketExample.VisibleState
+    PacketExample.EscrowRecord
 
 
 /--
@@ -193,7 +179,7 @@ def phaseRead
     (phase :
       GlyphState.InformationPhase)
     (token :
-      RoutedTokenization.Token) :
+      PacketExample.Token) :
     PhaseData :=
 
   match phase with
@@ -213,7 +199,7 @@ Visible phase reads the projected component.
 @[simp]
 theorem phaseRead_visible
     (token :
-      RoutedTokenization.Token) :
+      PacketExample.Token) :
 
     phaseRead
         GlyphState.InformationPhase.visible
@@ -230,7 +216,7 @@ Escrow phase reads the hidden route record.
 @[simp]
 theorem phaseRead_escrow
     (token :
-      RoutedTokenization.Token) :
+      PacketExample.Token) :
 
     phaseRead
         GlyphState.InformationPhase.escrow
@@ -247,7 +233,7 @@ because they inhabit opposite branches of the sum type.
 -/
 theorem visible_read_ne_escrow_read
     (token :
-      RoutedTokenization.Token) :
+      PacketExample.Token) :
 
     phaseRead
         GlyphState.InformationPhase.visible
@@ -271,17 +257,17 @@ Visible information evolves by the routed visible step.
 -/
 theorem visible_read_after_step
     (token :
-      RoutedTokenization.Token) :
+      PacketExample.Token) :
 
     phaseRead
         GlyphState.InformationPhase.visible
         (
-          RoutedTokenization.tokenStep token
+          PacketExample.tokenStep token
         ) =
 
       Sum.inl
         (
-          MemoryEscrowRouted.visibleStep
+          PacketExample.visibleStep
             token.1
         ) := by
 
@@ -293,17 +279,17 @@ Escrow information evolves by the routed escrow step.
 -/
 theorem escrow_read_after_step
     (token :
-      RoutedTokenization.Token) :
+      PacketExample.Token) :
 
     phaseRead
         GlyphState.InformationPhase.escrow
         (
-          RoutedTokenization.tokenStep token
+          PacketExample.tokenStep token
         ) =
 
       Sum.inr
         (
-          MemoryEscrowRouted.escrowStep
+          PacketExample.escrowStep
             token.2
         ) := by
 
@@ -320,7 +306,7 @@ theorem phaseRead_after_temporalAction
     (phase :
       GlyphState.InformationPhase)
     (token :
-      RoutedTokenization.Token) :
+      PacketExample.Token) :
 
     phaseRead phase
         (
@@ -329,7 +315,7 @@ theorem phaseRead_after_temporalAction
 
       phaseRead phase
         (
-          RoutedTokenization.tokenStep token
+          PacketExample.tokenStep token
         ) := by
 
   cases direction <;>
@@ -624,12 +610,12 @@ theorem state_transformations_commute
 -/
 
 /--
-The information-phase distinction is dynamically visible:
-the two phases read distinct components of every token.
+The two phase readouts are distinct values of the chosen sum type
+because they use different constructors.
 -/
 theorem information_phase_is_semantically_distinct
     (token :
-      RoutedTokenization.Token) :
+      PacketExample.Token) :
 
     phaseRead
         GlyphState.InformationPhase.visible
